@@ -35,6 +35,8 @@ jobs:
       - run: uv sync --frozen --group dev
       - run: uv run ruff check src sdk/python lab tests
       - run: node --check web/app.js
+      - name: Result tables in the docs match the committed evidence
+        run: uv run python lab/report.py --check
       - name: Download inputs and verify their SHA-256
         run: uv run releaselane fetch
       - name: Unit and integration tests (real Databroker processes)

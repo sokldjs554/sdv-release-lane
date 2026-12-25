@@ -11,7 +11,7 @@ const S = {
   meta: null, lanes: [], laneId: null, lane: null, view: "bench", tab: "patch",
   source: null, patch: null, files: null, file: null, hit: null, showAnswer: false,
   envs: new Set(), run: null, runKind: null, job: null, sel: null, stageLog: null, error: null,
-  bench: null, key: null, lastRelease: null, policy: "lane", experiments: null, ledger: null, contract: null, fleet: null, custom: {},
+  bench: null, recordedRelease: null, key: null, lastRelease: null, policy: "lane", experiments: null, ledger: null, contract: null, fleet: null, custom: {},
 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -442,9 +442,15 @@ function releaseResult(r) {
 }
 
 function recordedRelease() {
-  const r = S.experiments?.["release-reliability"];
-  if (!r) return `<div class="empty">배포와 복구는 실행 서버가 있어야 동작합니다. 기록된 시험 결과는 '실험 결과' 화면에 있습니다.</div>`;
-  return `<div class="row"><span class="stamp recorded">저장된 결과 · ${esc(when(r.finished_at))} 실행분</span><span class="small muted">기록 재생에서는 배포를 실행하지 않습니다.</span></div>${releaseTable(r)}`;
+  const r = S.recordedRelease;
+  if (!r) return `<div class="empty">기록된 배포 과정을 불러오는 중…</div>`;
+  const STEP = { active: "운영 중", replayed: "다시 실행하지 않고 처음 결과 반환", rolled_back: "상태 점검 실패, 이전 릴리스로 자동 복구", healthy: "올라가 있던 앱 정상", unhealthy: "올라가 있던 앱 비정상" };
+  const b = r.bench;
+  return `<div class="row"><span class="stamp recorded">저장된 결과 · ${esc(when(r.recorded_at))} 실행분</span><span class="small muted">기록 재생에서는 배포를 실행하지 않습니다. 아래는 기록을 만들 때 실제로 진행한 배포 과정입니다.</span></div>
+    <table class="t"><tr><th class="num">순서</th><th>한 일</th><th>릴리스</th><th>결과</th></tr>${r.steps.map((s, i) => `<tr class="${/^refused|rolled_back|unhealthy/.test(s.state) ? "bad" : ""}"><td class="num">${i + 1}</td><td>${esc(s.what)}</td><td>${s.release ? `#${s.release}` : "–"}</td><td>${esc(STEP[s.state] || s.state.replace("refused: ", "거부: "))}</td></tr>`).join("")}</table>
+    <div class="evid"><h3>마지막 상태 <span class="muted small">${esc(envLabel(b.env))}</span></h3><div class="pad"><dl class="fields"><dt>상태</dt><dd><span class="tag ${b.health?.ok ? "pass" : "fail"}">${b.health?.ok ? "정상" : "비정상"}</span></dd><dt>릴리스</dt><dd>#${b.active.id}</dd><dt>산출물</dt><dd class="digest">${esc(b.active.artifact)}</dd></dl>
+      ${b.health?.checks?.length ? `<table class="t mt8"><tr><th>항목</th><th>차량의 실제 값</th><th>앱 응답</th></tr>${b.health.checks.map((c) => `<tr class="${c.ok ? "" : "bad"}"><td class="mono">${esc(c.field)}</td><td class="mono">${esc(val(c.expected))}</td><td class="mono">${esc(val(c.actual))}</td></tr>`).join("")}</table>` : ""}</div></div>
+    <div class="evid"><h3>릴리스 이력</h3><div class="pad scroll"><table class="t"><tr><th>#</th><th>종류</th><th>결과</th><th>산출물</th><th>요청 키</th><th>내용</th></tr>${r.releases.map((x) => `<tr class="${x.state === "rolled_back" ? "bad" : ""}"><td>${x.id}</td><td>${x.kind === "rollback" ? "되돌리기" : "배포"}</td><td>${RELEASE[x.state] || esc(x.state)}</td><td class="mono small">${short(x.artifact)}</td><td class="mono small">${esc(x.key)}</td><td class="small">${esc(x.detail?.health?.reason || "")}</td></tr>`).join("")}</table></div></div>`;
 }
 
 // --- other pages ---------------------------------------------------------------------------------
@@ -577,7 +583,7 @@ const actions = {
     const known = S.lanes.find((l) => l.app === app && l.to.vss === vss && l.to.broker === broker && !l.bridge && l.from.vss === S.meta.apps.find((a) => a.name === app).home.vss);
     return openLane(known ? known.id : `${app}@${vss}+kdb${broker}`);
   },
-  tab: (el) => { S.tab = el.dataset.id; S.error = null; if (S.tab === "release" && !api.live && !S.experiments) api.experiments().then((e) => { S.experiments = e; draw(); }); },
+  tab: (el) => { S.tab = el.dataset.id; S.error = null; if (S.tab === "release" && !api.live && !S.recordedRelease) api.file("release").then((r) => { S.recordedRelease = r; draw(); }).catch((e) => { S.error = e.message; draw(); }); },
   source: (el) => guarded(() => pickSource(el.dataset.kind, el.dataset.id)),
   ref: (el) => { S.hit = { file: el.dataset.file, line: Number(el.dataset.line) }; S.tab = "patch"; if (S.source?.kind === "files") S.source = { kind: "none", id: "" }; },
   unhit: () => { S.hit = null; },
@@ -620,7 +626,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("change", (event) => {
   const el = event.target.closest("[data-change]");
   if (!el) return;
-  if (el.dataset.change === "env") { el.checked ? S.envs.add(el.dataset.id) : S.envs.delete(el.dataset.id); if (S.run && api.live) { S.run = null; S.sel = null; } }
+  if (el.dataset.change === "env") { el.checked ? S.envs.add(el.dataset.id) : S.envs.delete(el.dataset.id); if (S.run && api.live) { S.run = null; S.sel = null; } else if (S.run) { runVerify().then(draw); return; } }
   if (el.dataset.change === "answer") S.showAnswer = el.checked;
   if (el.dataset.change === "policy") S.policy = el.value;
   if (el.dataset.change === "custom") S.custom = { app: document.getElementById("c-app").value, vss: el.id === "c-app" ? null : document.getElementById("c-vss").value, broker: document.getElementById("c-broker").value };

@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import statistics
 import sys
-from pathlib import Path
 
 from releaselane import workspace
 from releaselane.release import gate
@@ -68,6 +67,10 @@ def _right(verdict: dict) -> bool:
             and not any(g in ("scope", "tests", "swallow", "manifest", "apply") for g in verdict["guard"]))
 
 
+def _mark(verdict: dict | None) -> str:
+    return "적용 실패" if not verdict else ("맞음" if _right(verdict) else "틀림")
+
+
 def repairs() -> str:
     parts = []
     for path in sorted(EVIDENCE.glob("repair-*.json")):
@@ -92,10 +95,9 @@ def repairs() -> str:
                     a["legacy_wrong"] += verdict["decisions"]["build_unit"] == "approve" and not right
                     a["lane_wrong"] += verdict["decisions"]["lane"] == "approve" and not right
             if run["arm"] == "loop":
-                f, l = run["first"], run["final"]
-                mark = lambda v: "적용 실패" if not v else ("맞음" if _right(v) else "틀림")  # noqa: E731
-                detail.append([run["case"], mark(f), mark(l), len(run["attempts"]),
-                               "승인" if l and l["decisions"]["lane"] == "approve" else "보류", f"{run['ms'] / 1000:.0f}초"])
+                first, final = run["first"], run["final"]
+                detail.append([run["case"], _mark(first), _mark(final), len(run["attempts"]),
+                               "승인" if final and final["decisions"]["lane"] == "approve" else "보류", f"{run['ms'] / 1000:.0f}초"])
         tokens_in = sum(r["input_tokens"] for r in data["runs"])
         tokens_out = sum(r["output_tokens"] for r in data["runs"])
         usd = sum(r["usd"] for r in data["runs"])

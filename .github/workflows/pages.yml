@@ -36,6 +36,17 @@ jobs:
       - run: uv run releaselane fetch
       - name: Execute every prepared patch on all 15 version combinations
         run: uv run releaselane snapshot web/data
+      - name: Open the recorded demo in a browser before publishing it
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory web &
+          npm install --no-save playwright@1.56
+          npx playwright install --with-deps chromium
+          node tests/e2e/recorded.cjs http://127.0.0.1:8080 /tmp/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recorded-demo-screenshots
+          path: /tmp/shots
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -36,6 +37,43 @@ def _trim(run: dict) -> dict:
             stage["log"] = stage["log"][-3000:]
     run.pop("files_after", None)
     return run
+
+
+def release_story() -> dict:
+    """Run one short release sequence for real and keep its history and ledger for the recorded demo."""
+    from .lane import Lane
+
+    with tempfile.TemporaryDirectory(prefix="lane-story-") as name:
+        lane = Lane(name, "process")
+        deployer, bench = lane.deployer, "bench"
+        deployer.provision(bench, "5.1", "0.6.1", "operator")
+        steps = []
+
+        def ready(case: str, candidate: str) -> dict:
+            run = lane.verify(case, lane.candidate_patch(case, candidate), actor="developer")
+            deployer.approve(run["id"], "reviewer", run["evidence_sha256"])
+            return run
+
+        good = ready("C12", "reference")
+        first = deployer.deploy(bench, good["id"], "req-0001", "operator")
+        steps.append({"what": "기존·새 차량을 모두 지원하는 수정안을 VSS 5.1 차량에 배포", "release": first["id"], "state": first["state"]})
+        again = deployer.deploy(bench, good["id"], "req-0001", "operator")
+        steps.append({"what": "같은 요청 키로 다시 요청", "release": again["id"], "state": "replayed" if again["replayed"] else again["state"]})
+        bad = ready("C12", "new-contract-only")
+        try:
+            deployer.deploy(bench, bad["id"], "req-0002", "operator")
+        except workspace.LaneError as exc:
+            steps.append({"what": "새 차량만 지원하는 수정안을 ReleaseLane 판정으로 배포 요청", "release": None, "state": f"refused: {exc}"})
+        rolled = deployer.deploy(bench, bad["id"], "req-0003", "operator", policy="build_unit")
+        steps.append({"what": "같은 수정안을 빌드+단위 테스트 판정으로 배포", "release": rolled["id"], "state": rolled["state"]})
+        status = deployer.provision(bench, "6.0", "0.7.2", "operator")
+        steps.append({"what": "차량을 VSS 6.0 · Databroker 0.7.2로 교체", "release": status["active"]["id"],
+                      "state": "healthy" if status["health"]["ok"] else "unhealthy"})
+        intact, count = lane.ledger.verify_chain()
+        story = {"release": {"recorded_at": time.time(), "steps": steps, "bench": status, "releases": lane.ledger.releases(bench)},
+                 "ledger": {"intact": intact, "events": count, "recent": lane.ledger.events(200)}}
+        deployer.sleep(bench)
+    return story
 
 
 def export(out: Path, workers: int = 3, on_progress=print) -> dict:
@@ -93,6 +131,7 @@ def export(out: Path, workers: int = 3, on_progress=print) -> dict:
     for path in sorted((workspace.ROOT / "evidence").glob("*.json")):
         evidence[path.stem] = json.loads(path.read_text())
     _write(out / "experiments.json", evidence)
-    ledger = evidence.get("ledger-sample") or {"intact": True, "events": 0, "recent": []}
-    _write(out / "ledger.json", ledger)
+    story = release_story()
+    _write(out / "release.json", story["release"])
+    _write(out / "ledger.json", story["ledger"])
     return {"lanes": len(lanes), "runs": len(jobs), "inputs": {v: toolchain.LOCK["vss"][v]["sha256"][:12] for v in toolchain.CONTRACTS}}
