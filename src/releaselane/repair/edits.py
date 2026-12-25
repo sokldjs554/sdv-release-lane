@@ -42,6 +42,10 @@ def apply(root: Path, edits: list[dict]) -> list[str]:
             target.write_text(text.replace(edit["find"], edit["replace"]))
             continue
         relaxed = _relaxed(text, edit["find"], edit["replace"]) if count == 0 else None
+        if relaxed is None and count == 0 and "\\n" in edit["find"] and "\n" not in edit["find"]:
+            # The model wrote line breaks as the two characters backslash-n. Read them as line breaks, in both fields.
+            find, replace = (value.replace("\\n", "\n").replace("\\t", "\t") for value in (edit["find"], edit["replace"]))
+            relaxed = text.replace(find, replace) if text.count(find) == 1 else _relaxed(text, find, replace)
         if relaxed is None:
             errors.append(f"수정 {number}: {name}에서 find 구문이 {count}번 일치합니다. 정확히 한 번이어야 합니다."
                           + _nearest(text, edit["find"]))
@@ -88,7 +92,25 @@ def _nearest(text: str, find: str) -> str:
             close = difflib.get_close_matches(line.strip(), sorted(present), n=1, cutoff=0.5)
             hint = f" 파일에 있는 가장 비슷한 줄: {close[0]!r}" if close else ""
             return f" 파일에 없는 줄: {line.strip()!r}.{hint}"
-    return ""
+    return _break(text, find)
+
+
+def _break(text: str, find: str) -> str:
+    """Every line of `find` is in the file, but not as one run of consecutive lines: say where the run breaks."""
+    wanted = [line.strip() for line in find.strip("\n").split("\n")]
+    lines = [line.strip() for line in text.split("\n")]
+    best = (0, 0)
+    for start in (i for i, line in enumerate(lines) if line == wanted[0]):
+        length = 0
+        while length < len(wanted) and start + length < len(lines) and lines[start + length] == wanted[length]:
+            length += 1
+        best = max(best, (length, start))
+    length, start = best
+    if not 0 < length < len(wanted):
+        return ""
+    actual = lines[start + length] if start + length < len(lines) else "(파일 끝)"
+    return (f" find는 파일에 연속으로 있는 줄이어야 합니다. find의 {length + 1}번째 줄은 {wanted[length]!r}인데 "
+            f"파일의 그 자리에는 {actual!r}가 있습니다. 줄을 건너뛰지 말고, 쉼표 같은 문장 부호까지 그대로 적으세요.")
 
 
 def to_patch(case: workspace.Case, edits: list[dict]) -> tuple[str, list[str]]:

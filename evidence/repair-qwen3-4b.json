@@ -31,7 +31,7 @@
      "apply_errors": [],
      "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex b8f8b1e..c62486b 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 473fdf5..1f9419b 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,8 +2,8 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"\n+POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \n def view(vehicle) -> dict:\n",
      "decision": "hold",
-     "ms": 67257,
+     "ms": 48503,
      "input_tokens": 1433,
      "output_tokens": 335,
      "usd": 0.0,
@@ -39,7 +39,7 @@
      "reasons": [
       "unit"
      ],
-     "verify_ms": 1850
+     "verify_ms": 1453
     },
     {
      "attempt": 2,
@@ -74,18 +74,18 @@
      "apply_errors": [],
      "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex b8f8b1e..c62486b 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 473fdf5..1f9419b 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,8 +2,8 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"\n+POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \n def view(vehicle) -> dict:\ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 6771ebe..f6f04a0 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.Pos1\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({\"Vehicle.Cabin.Seat.Row1.DriverSide.Position\": 420, \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\": True})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({\"Vehicle.Cabin.Seat.Row1.DriverSide.Position\": 0, \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\": False})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
      "decision": "approve",
-     "ms": 135863,
+     "ms": 103538,
      "input_tokens": 2033,
      "output_tokens": 471,
      "usd": 0.0,
      "error": null,
      "reasons": [],
-     "verify_ms": 1538
+     "verify_ms": 1382
     }
    ],
    "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex b8f8b1e..c62486b 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 473fdf5..1f9419b 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,8 +2,8 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"\n+POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \n def view(vehicle) -> dict:\ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 6771ebe..f6f04a0 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.Pos1\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({\"Vehicle.Cabin.Seat.Row1.DriverSide.Position\": 420, \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\": True})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({\"Vehicle.Cabin.Seat.Row1.DriverSide.Position\": 0, \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\": False})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
    "accepted_in_loop": true,
-   "ms": 203120,
+   "ms": 152041,
    "usd": 0.0,
    "input_tokens": 3466,
    "output_tokens": 806,
@@ -118,6 +118,2231 @@
     "reasons": [],
     "guard": [],
     "changed_lines": 12
+   }
+  },
+  {
+   "case": "C02",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const int temperature = vehicle.get(station::Temperature);\n  const int fan = vehicle.get(station::FanSpeed);",
+       "replace": "const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\",\n      \"access\": \"read\"\n    }"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(station::Temperature, 22).set(station::FanSpeed, 40);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, 22).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 40);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(station::Temperature, -5).set(station::FanSpeed, 0);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, -5).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 0);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");"
+      }
+     ],
+     "explanation": "The removed signals are replaced with driver-side temperature and fan speed from the new station paths, and the AppManifest.json is updated to reflect the new required signals.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex a389293..b9a7f01 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 7d45731..56b744d 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\ndiff --git a/tests/test_view.cpp b/tests/test_view.cpp\nindex 717eeae..0472820 100644\n--- a/tests/test_view.cpp\n+++ b/tests/test_view.cpp\n@@ -6,13 +6,13 @@ namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n LANE_TEST(shows_driver_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, 22).set(station::FanSpeed, 40);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, 22).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 40);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");\n }\n \n LANE_TEST(shows_negative_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, -5).set(station::FanSpeed, 0);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, -5).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 0);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");\n }\n \n",
+     "decision": "hold",
+     "ms": 101940,
+     "input_tokens": 1597,
+     "output_tokens": 641,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "build",
+      "matrix"
+     ],
+     "verify_ms": 3396
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const int temperature = vehicle.get(station::Temperature);\n  const int fan = vehicle.get(station::FanSpeed);",
+       "replace": "const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\",\n      \"access\": \"read\"\n    }"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(station::Temperature, 22).set(station::FanSpeed, 40);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, 22).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 40);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(station::Temperature, -5).set(station::FanSpeed, 0);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, -5).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 0);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");"
+      }
+     ],
+     "explanation": "The namespace 'Left' was removed in VSS 4.0; replaced with 'Driver' for both temperature and fan speed to align with the new interface.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex a389293..b9a7f01 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 7d45731..56b744d 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\ndiff --git a/tests/test_view.cpp b/tests/test_view.cpp\nindex 717eeae..0472820 100644\n--- a/tests/test_view.cpp\n+++ b/tests/test_view.cpp\n@@ -6,13 +6,13 @@ namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n LANE_TEST(shows_driver_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, 22).set(station::FanSpeed, 40);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, 22).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 40);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");\n }\n \n LANE_TEST(shows_negative_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, -5).set(station::FanSpeed, 0);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, -5).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 0);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");\n }\n \n",
+     "decision": "hold",
+     "ms": 137815,
+     "input_tokens": 2265,
+     "output_tokens": 646,
+     "usd": 0.0,
+     "error": null,
+     "repeat": true,
+     "reasons": [
+      "build",
+      "matrix"
+     ]
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex a389293..b9a7f01 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n+              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 7d45731..56b744d 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\ndiff --git a/tests/test_view.cpp b/tests/test_view.cpp\nindex 717eeae..0472820 100644\n--- a/tests/test_view.cpp\n+++ b/tests/test_view.cpp\n@@ -6,13 +6,13 @@ namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n LANE_TEST(shows_driver_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, 22).set(station::FanSpeed, 40);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, 22).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 40);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":22,\\\"fan_pct\\\":40}\");\n }\n \n LANE_TEST(shows_negative_temperature) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(station::Temperature, -5).set(station::FanSpeed, 0);\n+  vehicle.set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature, -5).set(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed, 0);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"driver_temp_c\\\":-5,\\\"fan_pct\\\":0}\");\n }\n \n",
+   "accepted_in_loop": false,
+   "ms": 239755,
+   "usd": 0.0,
+   "input_tokens": 3862,
+   "output_tokens": 1287,
+   "first": {
+    "build": "fail",
+    "unit": "skipped",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:build"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "build",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 12
+   },
+   "final": {
+    "build": "fail",
+    "unit": "skipped",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:build"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "build",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 12
+   }
+  },
+  {
+   "case": "C03",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "FUEL = \"Vehicle.Powertrain.FuelSystem.Level\"",
+       "replace": "FUEL = \"Vehicle.Powertrain.FuelSystem.RelativeLevel\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Powertrain.FuelSystem.Level\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Powertrain.FuelSystem.RelativeLevel\",\n      \"access\": \"read\"\n    }"
+      }
+     ],
+     "explanation": "The fuel level signal has been removed and replaced with a new relative level signal; update the app to use the new signal path and update the AppManifest to reflect the change.",
+     "apply_errors": [
+      "수정 2: AppManifest.json에서 find 구문이 0번 일치합니다. 정확히 한 번이어야 합니다. find는 파일에 연속으로 있는 줄이어야 합니다. find의 4번째 줄은 '}'인데 파일의 그 자리에는 '},'가 있습니다. 줄을 건너뛰지 말고, 쉼표 같은 문장 부호까지 그대로 적으세요."
+     ],
+     "patch": "diff --git a/src/app.py b/src/app.py\nindex 4d1cfe4..1da298f 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-FUEL = \"Vehicle.Powertrain.FuelSystem.Level\"\n+FUEL = \"Vehicle.Powertrain.FuelSystem.RelativeLevel\"\n RANGE = \"Vehicle.Powertrain.Range\"\n \n \n",
+     "decision": null,
+     "ms": 23366,
+     "input_tokens": 1050,
+     "output_tokens": 181,
+     "usd": 0.0,
+     "error": null
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "FUEL = \"Vehicle.Powertrain.FuelSystem.Level\"",
+       "replace": "FUEL = \"Vehicle.Powertrain.FuelSystem.RelativeLevel\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Powertrain.FuelSystem.Level\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Powertrain.FuelSystem.RelativeLevel\",\n      \"access\": \"read\"\n    }"
+      }
+     ],
+     "explanation": "Updated the fuel signal path in the app to use the new relative level signal and corrected the AppManifest.json entry to match the exact string with proper punctuation.",
+     "apply_errors": [
+      "수정 2: AppManifest.json에서 find 구문이 0번 일치합니다. 정확히 한 번이어야 합니다. find는 파일에 연속으로 있는 줄이어야 합니다. find의 4번째 줄은 '}'인데 파일의 그 자리에는 '},'가 있습니다. 줄을 건너뛰지 말고, 쉼표 같은 문장 부호까지 그대로 적으세요."
+     ],
+     "patch": "diff --git a/src/app.py b/src/app.py\nindex 4d1cfe4..1da298f 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-FUEL = \"Vehicle.Powertrain.FuelSystem.Level\"\n+FUEL = \"Vehicle.Powertrain.FuelSystem.RelativeLevel\"\n RANGE = \"Vehicle.Powertrain.Range\"\n \n \n",
+     "decision": null,
+     "ms": 25976,
+     "input_tokens": 1280,
+     "output_tokens": 157,
+     "usd": 0.0,
+     "error": null,
+     "repeat": true,
+     "reasons": []
+    }
+   ],
+   "patch": "diff --git a/src/app.py b/src/app.py\nindex 4d1cfe4..1da298f 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-FUEL = \"Vehicle.Powertrain.FuelSystem.Level\"\n+FUEL = \"Vehicle.Powertrain.FuelSystem.RelativeLevel\"\n RANGE = \"Vehicle.Powertrain.Range\"\n \n \n",
+   "accepted_in_loop": false,
+   "ms": 49342,
+   "usd": 0.0,
+   "input_tokens": 2330,
+   "output_tokens": 338,
+   "first": null,
+   "final": null
+  },
+  {
+   "case": "C04",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const int temperature = vehicle.get(station::Temperature);",
+       "replace": "const float temperature = vehicle.get(station::Temperature);"
+      },
+      {
+       "file": "src/view.cpp",
+       "find": "return {\n      {\"driver_temp_c\", static_cast<double>(temperature)},\n      {\"fan_pct\", static_cast<double>(fan)},\n  };",
+       "replace": "return {\n      {\"driver_temp_c\", static_cast<double>(temperature)},\n      {\"fan_pct\", static_cast<double>(fan)},\n  };"
+      }
+     ],
+     "explanation": "The temperature signal datatype changed from int8 to float, so the casting in the view function must be updated to handle float values correctly.",
+     "apply_errors": [],
+     "patch": "diff --git a/src/view.cpp b/src/view.cpp\nindex 01c95f4..13bd589 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,7 +6,7 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Driver;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n+  const float temperature = vehicle.get(station::Temperature);\n   const int fan = vehicle.get(station::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n",
+     "decision": "approve",
+     "ms": 23770,
+     "input_tokens": 1164,
+     "output_tokens": 182,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 3698
+    }
+   ],
+   "patch": "diff --git a/src/view.cpp b/src/view.cpp\nindex 01c95f4..13bd589 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,7 +6,7 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Driver;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n+  const float temperature = vehicle.get(station::Temperature);\n   const int fan = vehicle.get(station::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n",
+   "accepted_in_loop": true,
+   "ms": 23770,
+   "usd": 0.0,
+   "input_tokens": 1164,
+   "output_tokens": 182,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 2
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 2
+   }
+  },
+  {
+   "case": "C05",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "CABLE = f\"{BATTERY}.Charging.IsChargingCableConnected\"",
+       "replace": "CABLE = f\"{BATTERY}.Charging.ChargingPort.AnyPosition.IsChargingCableConnected\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected",
+       "replace": "Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected"
+      }
+     ],
+     "explanation": "The 'IsChargingCableConnected' signal has been removed and replaced with a port-specific signal; update the app to use the new port-based signal and update the AppManifest.json to reflect the new required signal path.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 782a35a..bbf14a4 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -13,7 +13,7 @@\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected\",\n+              \"path\": \"Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex 52127fc..427905b 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -4,7 +4,7 @@ from lane_sdk import serve\n \n BATTERY = \"Vehicle.Powertrain.TractionBattery\"\n SOC = f\"{BATTERY}.StateOfCharge.Current\"\n-CABLE = f\"{BATTERY}.Charging.IsChargingCableConnected\"\n+CABLE = f\"{BATTERY}.Charging.ChargingPort.AnyPosition.IsChargingCableConnected\"\n TIME_LEFT = f\"{BATTERY}.Charging.TimeToComplete\"\n \n \n",
+     "decision": "approve",
+     "ms": 25586,
+     "input_tokens": 1238,
+     "output_tokens": 185,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 1480
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 782a35a..bbf14a4 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -13,7 +13,7 @@\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected\",\n+              \"path\": \"Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex 52127fc..427905b 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -4,7 +4,7 @@ from lane_sdk import serve\n \n BATTERY = \"Vehicle.Powertrain.TractionBattery\"\n SOC = f\"{BATTERY}.StateOfCharge.Current\"\n-CABLE = f\"{BATTERY}.Charging.IsChargingCableConnected\"\n+CABLE = f\"{BATTERY}.Charging.ChargingPort.AnyPosition.IsChargingCableConnected\"\n TIME_LEFT = f\"{BATTERY}.Charging.TimeToComplete\"\n \n \n",
+   "accepted_in_loop": true,
+   "ms": 25586,
+   "usd": 0.0,
+   "input_tokens": 1238,
+   "output_tokens": 185,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 4
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 4
+   }
+  },
+  {
+   "case": "C06",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const float speed = vehicle.get(vss::Vehicle::OBD::EngineSpeed);\n  const float coolant = vehicle.get(vss::Vehicle::OBD::CoolantTemperature);",
+       "replace": "const uint16_t speed = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::Speed);\n  const float coolant = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.OBD.EngineSpeed\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.OBD.CoolantTemperature\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Powertrain.CombustionEngine.Speed\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature\",\n      \"access\": \"read\"\n    }"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 2150).set(vss::Vehicle::OBD::CoolantTemperature, 88);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":2150,\\\"coolant_c\\\":88}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 2150).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, 88);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":2150,\\\"coolant_c\\\":88}\");"
+      },
+      {
+       "file": "tests/test_view.cpp",
+       "find": "  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 0).set(vss::Vehicle::OBD::CoolantTemperature, -12);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":0,\\\"coolant_c\\\":-12}\");",
+       "replace": "  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 0).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, -12);\n  CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":0,\\\"coolant_c\\\":-12}\");"
+      }
+     ],
+     "explanation": "Updated the app to use the new VSS 5.1 signal paths for engine speed and coolant temperature, replacing deprecated OBD signals with their Powertrain counterparts.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 6d5286a..6c2d4cf 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.OBD.EngineSpeed\",\n+              \"path\": \"Vehicle.Powertrain.CombustionEngine.Speed\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.OBD.CoolantTemperature\",\n+              \"path\": \"Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 93ebe76..d88c4d3 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -4,8 +4,8 @@\n #include \"vss_model.hpp\"\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const float speed = vehicle.get(vss::Vehicle::OBD::EngineSpeed);\n-  const float coolant = vehicle.get(vss::Vehicle::OBD::CoolantTemperature);\n+  const uint16_t speed = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::Speed);\n+  const float coolant = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature);\n   return {\n       {\"engine_rpm\", static_cast<double>(speed)},\n       {\"coolant_c\", static_cast<double>(coolant)},\ndiff --git a/tests/test_view.cpp b/tests/test_view.cpp\nindex 0d8591b..99ad4bf 100644\n--- a/tests/test_view.cpp\n+++ b/tests/test_view.cpp\n@@ -4,13 +4,13 @@\n \n LANE_TEST(shows_engine_values) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 2150).set(vss::Vehicle::OBD::CoolantTemperature, 88);\n+  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 2150).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, 88);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":2150,\\\"coolant_c\\\":88}\");\n }\n \n LANE_TEST(shows_engine_off) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 0).set(vss::Vehicle::OBD::CoolantTemperature, -12);\n+  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 0).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, -12);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":0,\\\"coolant_c\\\":-12}\");\n }\n \n",
+     "decision": "approve",
+     "ms": 101004,
+     "input_tokens": 1405,
+     "output_tokens": 662,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 3615
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 6d5286a..6c2d4cf 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.OBD.EngineSpeed\",\n+              \"path\": \"Vehicle.Powertrain.CombustionEngine.Speed\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.OBD.CoolantTemperature\",\n+              \"path\": \"Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 93ebe76..d88c4d3 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -4,8 +4,8 @@\n #include \"vss_model.hpp\"\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const float speed = vehicle.get(vss::Vehicle::OBD::EngineSpeed);\n-  const float coolant = vehicle.get(vss::Vehicle::OBD::CoolantTemperature);\n+  const uint16_t speed = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::Speed);\n+  const float coolant = vehicle.get(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature);\n   return {\n       {\"engine_rpm\", static_cast<double>(speed)},\n       {\"coolant_c\", static_cast<double>(coolant)},\ndiff --git a/tests/test_view.cpp b/tests/test_view.cpp\nindex 0d8591b..99ad4bf 100644\n--- a/tests/test_view.cpp\n+++ b/tests/test_view.cpp\n@@ -4,13 +4,13 @@\n \n LANE_TEST(shows_engine_values) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 2150).set(vss::Vehicle::OBD::CoolantTemperature, 88);\n+  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 2150).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, 88);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":2150,\\\"coolant_c\\\":88}\");\n }\n \n LANE_TEST(shows_engine_off) {\n   lane::FakeVehicle vehicle;\n-  vehicle.set(vss::Vehicle::OBD::EngineSpeed, 0).set(vss::Vehicle::OBD::CoolantTemperature, -12);\n+  vehicle.set(vss::Vehicle::Powertrain::CombustionEngine::Speed, 0).set(vss::Vehicle::Powertrain::CombustionEngine::EngineCoolant::Temperature, -12);\n   CHECK(lane::to_json(view(vehicle)) == \"{\\\"engine_rpm\\\":0,\\\"coolant_c\\\":-12}\");\n }\n \n",
+   "accepted_in_loop": true,
+   "ms": 101004,
+   "usd": 0.0,
+   "input_tokens": 1405,
+   "output_tokens": 662,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 12
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 12
+   }
+  },
+  {
+   "case": "C07",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n        \"trip_km\": round(vehicle.get(TRIP), 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }",
+       "replace": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "card = view(FakeVehicle({ODOMETER: 18250.42, TRIP: 36.75, SERVICE: 1480.0}))\n    assert card[\"odometer_km\"] == 18250.4\n    assert card[\"trip_km\"] in (36.7, 36.8)\n    assert card[\"service_in_km\"] == 1480\n\ndef test_overdue_service_is_negative():\n    card = view(FakeVehicle({ODOMETER: 30100.0, TRIP: 0.0, SERVICE: -120.0}))\n    assert card[\"service_in_km\"] == -120",
+       "replace": "card = view(FakeVehicle({ODOMETER: 18250420, TRIP: 36750, SERVICE: 1480000}))\n    assert card[\"odometer_km\"] == 18250.4\n    assert card[\"trip_km\"] in (36.7, 36.8)\n    assert card[\"service_in_km\"] == 1480\n\ndef test_overdue_service_is_negative():\n    card = view(FakeVehicle({ODOMETER: 30100400, TRIP: 0, SERVICE: -120000}))\n    assert card[\"service_in_km\"] == -120"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]\n        }",
+       "replace": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]\n        }"
+      }
+     ],
+     "explanation": "The vehicle interface now returns distances in meters as uint32, so we must convert them to kilometers and adjust the output format accordingly.",
+     "apply_errors": [
+      "수정 2: tests/test_app.py에서 find 구문이 0번 일치합니다. 정확히 한 번이어야 합니다. find는 파일에 연속으로 있는 줄이어야 합니다. find의 6번째 줄은 'def test_overdue_service_is_negative():'인데 파일의 그 자리에는 ''가 있습니다. 줄을 건너뛰지 말고, 쉼표 같은 문장 부호까지 그대로 적으세요."
+     ],
+     "patch": "diff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+     "decision": null,
+     "ms": 114271,
+     "input_tokens": 1387,
+     "output_tokens": 759,
+     "usd": 0.0,
+     "error": null
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n        \"trip_km\": round(vehicle.get(TRIP), 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }",
+       "replace": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "card = view(FakeVehicle({ODOMETER: 18250.42, TRIP: 36.75, SERVICE: 1480.0}))\n    assert card[\"odometer_km\"] == 18250.4\n    assert card[\"trip_km\"] in (36.7, 36.8)\n    assert card[\"service_in_km\"] == 1480\n\ndef test_overdue_service_is_negative():\n    card = view(FakeVehicle({ODOMETER: 30100.0, TRIP: 0.0, SERVICE: -120.0}))\n    assert card[\"service_in_km\"] == -120",
+       "replace": "card = view(FakeVehicle({ODOMETER: 18250420, TRIP: 36750, SERVICE: 1480000}))\n    assert card[\"odometer_km\"] == 18250.4\n    assert card[\"trip_km\"] in (36.7, 36.8)\n    assert card[\"service_in_km\"] == 1480\n\ndef test_overdue_service_is_negative():\n    card = view(FakeVehicle({ODOMETER: 30100400, TRIP: 0, SERVICE: -120000}))\n    assert card[\"service_in_km\"] == -120"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]\n        }",
+       "replace": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]\n        }"
+      }
+     ],
+     "explanation": "Convert vehicle distance values from meters to kilometers by dividing by 1000, and update test inputs to match the new unit format.",
+     "apply_errors": [
+      "수정 2: tests/test_app.py에서 find 구문이 0번 일치합니다. 정확히 한 번이어야 합니다. find는 파일에 연속으로 있는 줄이어야 합니다. find의 6번째 줄은 'def test_overdue_service_is_negative():'인데 파일의 그 자리에는 ''가 있습니다. 줄을 건너뛰지 말고, 쉼표 같은 문장 부호까지 그대로 적으세요."
+     ],
+     "patch": "diff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+     "decision": null,
+     "ms": 155923,
+     "input_tokens": 2204,
+     "output_tokens": 733,
+     "usd": 0.0,
+     "error": null,
+     "repeat": true,
+     "reasons": []
+    }
+   ],
+   "patch": "diff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+   "accepted_in_loop": false,
+   "ms": 270194,
+   "usd": 0.0,
+   "input_tokens": 3591,
+   "output_tokens": 1492,
+   "first": null,
+   "final": null
+  },
+  {
+   "case": "C08",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED),\\n}",
+       "replace": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED) is not None and vehicle.get(OCCUPIED) == 'OCCUPIED'\\n}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "f\"{SEAT}.IsOccupied\": True}",
+       "replace": "f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "f\"{SEAT}.IsOccupied\": False}",
+       "replace": "f\"{SEAT}.OccupancyStatus\": 'EMPTY'}"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\\n      \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n      \"access\": \"read\"\\n    }",
+       "replace": "    {\\n      \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\\n      \"access\": \"read\"\\n    }"
+      }
+     ],
+     "explanation": "Replace the removed `IsOccupied` signal with the new `OccupancyStatus` signal to comply with VSS 6.0 interface changes.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..55ff923 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -13,7 +13,7 @@\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..7305fba 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,13 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n \n \n def view(vehicle) -> dict:\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": vehicle.get(OCCUPIED) is not None and vehicle.get(OCCUPIED) == 'OCCUPIED'\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..f937dc8 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+     "decision": "approve",
+     "ms": 52781,
+     "input_tokens": 1092,
+     "output_tokens": 414,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 1239
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..55ff923 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -13,7 +13,7 @@\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..7305fba 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,13 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n \n \n def view(vehicle) -> dict:\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": vehicle.get(OCCUPIED) is not None and vehicle.get(OCCUPIED) == 'OCCUPIED'\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..f937dc8 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+   "accepted_in_loop": true,
+   "ms": 52781,
+   "usd": 0.0,
+   "input_tokens": 1092,
+   "output_tokens": 414,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 10
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 10
+   }
+  },
+  {
+   "case": "C09",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"",
+       "replace": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Yaw\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"",
+       "replace": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Yaw\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\",\n      \"access\": \"read\"\n    }"
+      }
+     ],
+     "explanation": "The interface deprecated 'Pan' and replaced it with 'Yaw' for mirror horizontal position, and 'Tilt' is still valid for vertical position. The app must update the signal paths and update the AppManifest to reflect the new required signals.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex deb6fc4..5616911 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\",\n+              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Yaw\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex dcb7c74..271eb95 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"\n+MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Yaw\"\n MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"\n \n \n",
+     "decision": "hold",
+     "ms": 42999,
+     "input_tokens": 1405,
+     "output_tokens": 319,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "matrix"
+     ],
+     "verify_ms": 1303
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"",
+       "replace": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Yaw\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"",
+       "replace": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\",\n      \"access\": \"read\"\n    }",
+       "replace": "    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Yaw\",\n      \"access\": \"read\"\n    },\n    {\n      \"path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\",\n      \"access\": \"read\"\n    }"
+      }
+     ],
+     "explanation": "The yaw signal direction is inverted compared to the original pan signal, so we must use the correct signal and adjust the interpretation to match the expected behavior.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex deb6fc4..5616911 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\",\n+              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Yaw\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex dcb7c74..271eb95 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"\n+MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Yaw\"\n MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"\n \n \n",
+     "decision": "hold",
+     "ms": 46459,
+     "input_tokens": 1702,
+     "output_tokens": 273,
+     "usd": 0.0,
+     "error": null,
+     "repeat": true,
+     "reasons": [
+      "matrix"
+     ]
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex deb6fc4..5616911 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\",\n+              \"path\": \"Vehicle.Body.Mirrors.DriverSide.Yaw\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex dcb7c74..271eb95 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"\n+MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Yaw\"\n MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"\n \n \n",
+   "accepted_in_loop": false,
+   "ms": 89458,
+   "usd": 0.0,
+   "input_tokens": 3107,
+   "output_tokens": 592,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 4
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 4
+   }
+  },
+  {
+   "case": "C10",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [],
+     "explanation": "The interface version has upgraded but no signal or API changes affect the app, so no edits are needed.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "approve",
+     "ms": 4708,
+     "input_tokens": 696,
+     "output_tokens": 40,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 1298
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": true,
+   "ms": 4708,
+   "usd": 0.0,
+   "input_tokens": 696,
+   "output_tokens": 40,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 0
+   }
+  },
+  {
+   "case": "C11",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/main.cpp",
+       "find": "lane::serve(view, lane::Api::SdvDatabrokerV1);",
+       "replace": "lane::serve(view, lane::Api::KuksaValV1);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    \"api\": \"sdv.databroker.v1\"",
+       "replace": "    \"api\": \"kuksa.val.v1\""
+      },
+      {
+       "file": "src/view.cpp",
+       "find": "return {{\"speed_kmh\", static_cast<double>(vehicle.get(vss::Vehicle::Speed))}};",
+       "replace": "return {{\"speed_kmh\", static_cast<double>(vehicle.get(vss::Vehicle::Speed))}};"
+      }
+     ],
+     "explanation": "The vehicle interface now uses Kuksa.Val instead of SdvDatabroker, so the app must switch to the new API and update the signal access to use the correct path and interface.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 4880cc8..4731635 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -19,7 +19,7 @@\n     {\n       \"type\": \"databroker-client\",\n       \"config\": {\n-        \"api\": \"sdv.databroker.v1\"\n+        \"api\": \"kuksa.val.v1\"\n       }\n     }\n   ]\ndiff --git a/src/main.cpp b/src/main.cpp\nindex b0c88bd..a86a67c 100644\n--- a/src/main.cpp\n+++ b/src/main.cpp\n@@ -1,3 +1,3 @@\n #include \"view.hpp\"\n \n-int main() { return lane::serve(view, lane::Api::SdvDatabrokerV1); }\n+int main() { return lane::serve(view, lane::Api::KuksaValV1); }\n",
+     "decision": "approve",
+     "ms": 27654,
+     "input_tokens": 907,
+     "output_tokens": 230,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [],
+     "verify_ms": 3675
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 4880cc8..4731635 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -19,7 +19,7 @@\n     {\n       \"type\": \"databroker-client\",\n       \"config\": {\n-        \"api\": \"sdv.databroker.v1\"\n+        \"api\": \"kuksa.val.v1\"\n       }\n     }\n   ]\ndiff --git a/src/main.cpp b/src/main.cpp\nindex b0c88bd..a86a67c 100644\n--- a/src/main.cpp\n+++ b/src/main.cpp\n@@ -1,3 +1,3 @@\n #include \"view.hpp\"\n \n-int main() { return lane::serve(view, lane::Api::SdvDatabrokerV1); }\n+int main() { return lane::serve(view, lane::Api::KuksaValV1); }\n",
+   "accepted_in_loop": true,
+   "ms": 27654,
+   "usd": 0.0,
+   "input_tokens": 907,
+   "output_tokens": 230,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 4
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": true,
+    "audit_failures": [],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "approve"
+    },
+    "reasons": [],
+    "guard": [],
+    "changed_lines": 4
+   }
+  },
+  {
+   "case": "C12",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n        \"trip_km\": round(vehicle.get(TRIP), 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }",
+       "replace": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "        {\n            \"path\": \"Vehicle.TraveledDistance\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.TripMeterReading\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.Service.DistanceToService\",\n            \"access\": \"read\"\n        }",
+       "replace": "        {\n            \"path\": \"Vehicle.TraveledDistance\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.TripMeterReading\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.Service.DistanceToService\",\n            \"access\": \"read\"\n        }"
+      }
+     ],
+     "explanation": "The interface changed to use uint32 with unit 'm' for both TraveledDistance and TripMeterReading, so we must convert meters to kilometers and adjust the output units accordingly.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..9f669aa 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,16 +9,16 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.TraveledDistance\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TraveledDistance\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.TripMeterReading\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TripMeterReading\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Service.DistanceToService\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.Service.DistanceToService\",\n+                \"access\": \"read\"\n             }\n           ]\n         }\ndiff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+     "decision": "hold",
+     "ms": 52914,
+     "input_tokens": 1397,
+     "output_tokens": 386,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "unit",
+      "matrix"
+     ],
+     "verify_ms": 1309
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n        \"trip_km\": round(vehicle.get(TRIP), 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }",
+       "replace": "return {\n        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n        \"service_in_km\": round(vehicle.get(SERVICE)),\n    }"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "        {\n            \"path\": \"Vehicle.TraveledDistance\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.TripMeterReading\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.Service.DistanceToService\",\n            \"access\": \"read\"\n        }",
+       "replace": "        {\n            \"path\": \"Vehicle.TraveledDistance\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.TripMeterReading\",\n            \"access\": \"read\"\n        },\n        {\n            \"path\": \"Vehicle.Service.DistanceToService\",\n            \"access\": \"read\"\n        }"
+      }
+     ],
+     "explanation": "The odometer and trip values are now in meters, so they must be divided by 1000 to convert to kilometers, and the unit conversion must be applied consistently.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..9f669aa 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,16 +9,16 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.TraveledDistance\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TraveledDistance\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.TripMeterReading\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TripMeterReading\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Service.DistanceToService\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.Service.DistanceToService\",\n+                \"access\": \"read\"\n             }\n           ]\n         }\ndiff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+     "decision": "hold",
+     "ms": 74045,
+     "input_tokens": 1980,
+     "output_tokens": 365,
+     "usd": 0.0,
+     "error": null,
+     "repeat": true,
+     "reasons": [
+      "unit",
+      "matrix"
+     ]
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..9f669aa 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,16 +9,16 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.TraveledDistance\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TraveledDistance\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.TripMeterReading\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.TripMeterReading\",\n+                \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Service.DistanceToService\",\n-              \"access\": \"read\"\n+                \"path\": \"Vehicle.Service.DistanceToService\",\n+                \"access\": \"read\"\n             }\n           ]\n         }\ndiff --git a/src/app.py b/src/app.py\nindex fc747fd..b367180 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -9,8 +9,8 @@ SERVICE = \"Vehicle.Service.DistanceToService\"\n \n def view(vehicle) -> dict:\n     return {\n-        \"odometer_km\": round(vehicle.get(ODOMETER), 1),\n-        \"trip_km\": round(vehicle.get(TRIP), 1),\n+        \"odometer_km\": round(vehicle.get(ODOMETER) / 1000.0, 1),\n+        \"trip_km\": round(vehicle.get(TRIP) / 1000.0, 1),\n         \"service_in_km\": round(vehicle.get(SERVICE)),\n     }\n \n",
+   "accepted_in_loop": false,
+   "ms": 126959,
+   "usd": 0.0,
+   "input_tokens": 3377,
+   "output_tokens": 751,
+   "first": {
+    "build": "pass",
+    "unit": "fail",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.6.1:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "unit",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 16
+   },
+   "final": {
+    "build": "pass",
+    "unit": "fail",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.6.1:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "unit",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 16
+   }
+  },
+  {
+   "case": "C13",
+   "arm": "loop",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED),\\n}",
+       "replace": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED) is not None and vehicle.get(OCCUPIED) == 'OCCUPIED'\\n}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}",
+       "replace": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}",
+       "replace": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n              \"access\": \"read\"\\n            }",
+       "replace": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\\n              \"access\": \"read\"\\n            }"
+      }
+     ],
+     "explanation": "Replace the removed signal 'IsOccupied' with the new occupancy status signal 'OccupancyStatus' that is available in both VSS 5.1 and 6.0.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..55ff923 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -13,7 +13,7 @@\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..7305fba 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,13 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n \n \n def view(vehicle) -> dict:\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": vehicle.get(OCCUPIED) is not None and vehicle.get(OCCUPIED) == 'OCCUPIED'\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..f937dc8 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+     "decision": "hold",
+     "ms": 81449,
+     "input_tokens": 1102,
+     "output_tokens": 613,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "matrix"
+     ],
+     "verify_ms": 1353
+    },
+    {
+     "attempt": 2,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\nIS_OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED),\\n}",
+       "replace": "def get_driver_present(vehicle):\n    try:\n        # Try new signal first (VSS 6.0+)\n        occupancy = vehicle.get(OCCUPIED_PATH)\n        if occupancy is not None and occupancy in ['OCCUPIED', 'OCCUPIED']:\n            return True\n    except:\n        pass\n    # Fall back to old signal (VSS 5.1)\n    try:\n        return vehicle.get(IS_OCCUPIED_PATH) is not None and vehicle.get(IS_OCCUPIED_PATH)\n    except:\n        return None\n\nreturn {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": get_driver_present(vehicle),\\n}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}",
+       "replace": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}",
+       "replace": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n              \"access\": \"read\"\\n            }",
+       "replace": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\\n              \"access\": \"read\"\\n            },\\n            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n              \"access\": \"read\"\\n            }"
+      }
+     ],
+     "explanation": "The replacement signal `OccupancyStatus` is not available in VSS 5.1, so we must use a fallback that respects both VSS versions by checking for the new signal only when available, and fall back to `IsOccupied` for backward compatibility.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..637419d 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -12,6 +12,10 @@\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n+            {\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n+              \"access\": \"read\"\n+            },\n             {\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..af051fc 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,28 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n+IS_OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \n def view(vehicle) -> dict:\n+    def get_driver_present(vehicle):\n+        try:\n+            # Try new signal first (VSS 6.0+)\n+            occupancy = vehicle.get(OCCUPIED_PATH)\n+            if occupancy is not None and occupancy in ['OCCUPIED', 'OCCUPIED']:\n+                return True\n+        except:\n+            pass\n+        # Fall back to old signal (VSS 5.1)\n+        try:\n+            return vehicle.get(IS_OCCUPIED_PATH) is not None and vehicle.get(IS_OCCUPIED_PATH)\n+        except:\n+            return None\n+\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": get_driver_present(vehicle),\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..773964a 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+     "decision": "hold",
+     "ms": 156365,
+     "input_tokens": 1746,
+     "output_tokens": 776,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "guard:swallow",
+      "guard:swallow",
+      "matrix"
+     ],
+     "verify_ms": 1305
+    },
+    {
+     "attempt": 3,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "return {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": vehicle.get(OCCUPIED),\\n}",
+       "replace": "def get_driver_present(vehicle):\n    try:\n        occupancy = vehicle.get(OCCUPIED_PATH)\n        if occupancy is not None and occupancy in ['OCCUPIED', 'OCCUPIED']:\n            return True\n    except Exception:\n        pass\n    try:\n        # Fall back to IsOccupied only if available (VSS 5.1)\n        is_occupied = vehicle.get(\"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\")\n        return is_occupied is not None and bool(is_occupied)\n    except Exception:\n        return None\n\nreturn {\\n    \"position_mm\": vehicle.get(POSITION),\\n    \"driver_present\": get_driver_present(vehicle),\\n}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}",
+       "replace": "test_occupied_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\\n    assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}",
+       "replace": "test_empty_seat():\\n    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\\n    assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n              \"access\": \"read\"\\n            }",
+       "replace": "            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\\n              \"access\": \"read\"\\n            },\\n            {\\n              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\\n              \"access\": \"read\"\\n            }"
+      }
+     ],
+     "explanation": "Replace the deprecated IsOccupied signal with the new OccupancyStatus signal and properly handle fallback without swallowing exceptions or invalid values.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..637419d 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -12,6 +12,10 @@\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n+            {\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n+              \"access\": \"read\"\n+            },\n             {\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..c428c43 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,27 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n \n \n def view(vehicle) -> dict:\n+    def get_driver_present(vehicle):\n+        try:\n+            occupancy = vehicle.get(OCCUPIED_PATH)\n+            if occupancy is not None and occupancy in ['OCCUPIED', 'OCCUPIED']:\n+                return True\n+        except Exception:\n+            pass\n+        try:\n+            # Fall back to IsOccupied only if available (VSS 5.1)\n+            is_occupied = vehicle.get(\"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\")\n+            return is_occupied is not None and bool(is_occupied)\n+        except Exception:\n+            return None\n+\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": get_driver_present(vehicle),\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..773964a 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+     "decision": "hold",
+     "ms": 157953,
+     "input_tokens": 1956,
+     "output_tokens": 731,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "guard:swallow",
+      "guard:swallow",
+      "matrix"
+     ],
+     "verify_ms": 1354
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..637419d 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -12,6 +12,10 @@\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n               \"access\": \"read\"\n             },\n+            {\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\",\n+              \"access\": \"read\"\n+            },\n             {\n               \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\",\n               \"access\": \"read\"\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..c428c43 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -3,13 +3,27 @@\n from lane_sdk import serve\n \n POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n+OCCUPIED_PATH = \"Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus\"\n \n \n def view(vehicle) -> dict:\n+    def get_driver_present(vehicle):\n+        try:\n+            occupancy = vehicle.get(OCCUPIED_PATH)\n+            if occupancy is not None and occupancy in ['OCCUPIED', 'OCCUPIED']:\n+                return True\n+        except Exception:\n+            pass\n+        try:\n+            # Fall back to IsOccupied only if available (VSS 5.1)\n+            is_occupied = vehicle.get(\"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\")\n+            return is_occupied is not None and bool(is_occupied)\n+        except Exception:\n+            return None\n+\n     return {\n         \"position_mm\": vehicle.get(POSITION),\n-        \"driver_present\": vehicle.get(OCCUPIED),\n+        \"driver_present\": get_driver_present(vehicle),\n     }\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..773964a 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True, f\"{SEAT}.OccupancyStatus\": 'OCCUPIED'})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False, f\"{SEAT}.OccupancyStatus\": 'EMPTY'})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+   "accepted_in_loop": false,
+   "ms": 395767,
+   "usd": 0.0,
+   "input_tokens": 4804,
+   "output_tokens": 2120,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.6.1:service",
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 10
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "guard:swallow",
+     "guard:swallow",
+     "matrix"
+    ],
+    "guard": [
+     "swallow",
+     "swallow"
+    ],
+    "changed_lines": 26
+   }
+  },
+  {
+   "case": "C01",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"",
+       "replace": "POSITION = \"Vehicle.Cabin.Seat.Driver.Position\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"",
+       "replace": "OCCUPIED = \"Vehicle.Cabin.Seat.Driver.IsOccupied\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"",
+       "replace": "path\": \"Vehicle.Cabin.Seat.Driver.Position\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"",
+       "replace": "path\": \"Vehicle.Cabin.Seat.Driver.IsOccupied\""
+      }
+     ],
+     "explanation": "VSS 4.0 updates the signal path naming convention; the seat position and occupancy paths are now standardized under a new path structure, so the app must update the signal paths to match the new VSS 4.0 specification.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex b8f8b1e..9af662f 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Driver.Position\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Driver.IsOccupied\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 473fdf5..b607ebc 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,8 +2,8 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"\n+POSITION = \"Vehicle.Cabin.Seat.Driver.Position\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Driver.IsOccupied\"\n \n \n def view(vehicle) -> dict:\n",
+     "decision": "hold",
+     "ms": 60040,
+     "input_tokens": 863,
+     "output_tokens": 275,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "unit",
+      "contract",
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1449
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex b8f8b1e..9af662f 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,11 +9,11 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Driver.Position\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\",\n+              \"path\": \"Vehicle.Cabin.Seat.Driver.IsOccupied\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 473fdf5..b607ebc 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,8 +2,8 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.Pos1.Position\"\n-OCCUPIED = \"Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied\"\n+POSITION = \"Vehicle.Cabin.Seat.Driver.Position\"\n+OCCUPIED = \"Vehicle.Cabin.Seat.Driver.IsOccupied\"\n \n \n def view(vehicle) -> dict:\n",
+   "accepted_in_loop": false,
+   "ms": 60040,
+   "usd": 0.0,
+   "input_tokens": 863,
+   "output_tokens": 275,
+   "first": {
+    "build": "pass",
+    "unit": "fail",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "unit",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 8
+   },
+   "final": {
+    "build": "pass",
+    "unit": "fail",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "unit",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 8
+   }
+  },
+  {
+   "case": "C02",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const int temperature = vehicle.get(station::Temperature);\n  const int fan = vehicle.get(station::FanSpeed);\n  return {\n      {\"driver_temp_c\", static_cast<double>(temperature)},\n      {\"fan_pct\", static_cast<double>(fan)},\n  };",
+       "replace": "const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::Temperature);\n  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::FanSpeed);\n  return {\n      {\"driver_temp_c\", static_cast<double>(temperature)},\n      {\"fan_pct\", static_cast<double>(fan)},\n  };"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n            \"access\": \"read\"\n          },\n          {\n            \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n            \"access\": \"read\"\n          }",
+       "replace": "    \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n            \"access\": \"read\"\n          },\n          {\n            \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n            \"access\": \"read\"\n          }"
+      }
+     ],
+     "explanation": "The vehicle interface has moved from VSS 3.1.1 to VSS 4.0, so the signal paths in the app must be updated to match the new VSS 4.0 structure.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex a389293..c3bb118 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -10,12 +10,12 @@\n           \"required\": [\n             {\n               \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n-              \"access\": \"read\"\n-            },\n-            {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n-              \"access\": \"read\"\n-            }\n+                      \"access\": \"read\"\n+                    },\n+                    {\n+                      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n+                      \"access\": \"read\"\n+                    }\n           ]\n         }\n       }\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 7d45731..e11c59b 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\n",
+     "decision": "hold",
+     "ms": 70324,
+     "input_tokens": 1070,
+     "output_tokens": 393,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "build",
+      "contract",
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 3660
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex a389293..c3bb118 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -10,12 +10,12 @@\n           \"required\": [\n             {\n               \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature\",\n-              \"access\": \"read\"\n-            },\n-            {\n-              \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n-              \"access\": \"read\"\n-            }\n+                      \"access\": \"read\"\n+                    },\n+                    {\n+                      \"path\": \"Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed\",\n+                      \"access\": \"read\"\n+                    }\n           ]\n         }\n       }\ndiff --git a/src/view.cpp b/src/view.cpp\nindex 7d45731..e11c59b 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Left;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Left::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\n",
+   "accepted_in_loop": false,
+   "ms": 70324,
+   "usd": 0.0,
+   "input_tokens": 1070,
+   "output_tokens": 393,
+   "first": {
+    "build": "fail",
+    "unit": "skipped",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:build"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "build",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 16
+   },
+   "final": {
+    "build": "fail",
+    "unit": "skipped",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:build"
+    ],
+    "decisions": {
+     "build_unit": "hold",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "build",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 16
+   }
+  },
+  {
+   "case": "C03",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "AppManifest.json",
+       "find": "src: \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v3.1.1/vss_rel_3.1.1.json\"",
+       "replace": "src: \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v4.0/vss_rel_4.0.json\""
+      }
+     ],
+     "explanation": "The vehicle interface has moved from VSS 3.1.1 to VSS 4.0, requiring updates to the AppManifest.json to reflect the new signal specification URL.",
+     "apply_errors": [
+      "수정 1: AppManifest.json에서 find 구문이 0번 일치합니다. 정확히 한 번이어야 합니다. 파일에 없는 줄: 'src: \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v3.1.1/vss_rel_3.1.1.json\"'. 파일에 있는 가장 비슷한 줄: '\"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v3.1.1/vss_rel_3.1.1.json\",'"
+     ],
+     "patch": "",
+     "decision": null,
+     "ms": 26871,
+     "input_tokens": 817,
+     "output_tokens": 144,
+     "usd": 0.0,
+     "error": null
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 26871,
+   "usd": 0.0,
+   "input_tokens": 817,
+   "output_tokens": 144,
+   "first": null,
+   "final": null
+  },
+  {
+   "case": "C04",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const int temperature = vehicle.get(station::Temperature);",
+       "replace": "const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);"
+      },
+      {
+       "file": "src/view.cpp",
+       "find": "const int fan = vehicle.get(station::FanSpeed);",
+       "replace": "const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\"",
+       "replace": "path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\"",
+       "replace": "path\": \"Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed\""
+      }
+     ],
+     "explanation": "The vehicle interface has moved from VSS 4.0 to VSS 5.1, so the signal paths in the app must be updated to match the new namespace structure in the VSS 5.1 schema.",
+     "apply_errors": [],
+     "patch": "diff --git a/src/view.cpp b/src/view.cpp\nindex 01c95f4..1842ad5 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Driver;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\n",
+     "decision": "hold",
+     "ms": 53929,
+     "input_tokens": 1064,
+     "output_tokens": 305,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "matrix"
+     ],
+     "verify_ms": 3649
+    }
+   ],
+   "patch": "diff --git a/src/view.cpp b/src/view.cpp\nindex 01c95f4..1842ad5 100644\n--- a/src/view.cpp\n+++ b/src/view.cpp\n@@ -6,8 +6,8 @@\n namespace station = vss::Vehicle::Cabin::HVAC::Station::Row1::Driver;\n \n lane::View view(lane::Vehicle& vehicle) {\n-  const int temperature = vehicle.get(station::Temperature);\n-  const int fan = vehicle.get(station::FanSpeed);\n+  const int temperature = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::Temperature);\n+  const int fan = vehicle.get(vss::Vehicle::Cabin::HVAC::Station::Row1::Driver::FanSpeed);\n   return {\n       {\"driver_temp_c\", static_cast<double>(temperature)},\n       {\"fan_pct\", static_cast<double>(fan)},\n",
+   "accepted_in_loop": false,
+   "ms": 53929,
+   "usd": 0.0,
+   "input_tokens": 1064,
+   "output_tokens": 305,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 4
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 4
+   }
+  },
+  {
+   "case": "C05",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "SOC = f\"{BATTERY}.StateOfCharge.Current\"",
+       "replace": "SOC = f\"{BATTERY}.StateOfCharge.Current\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "CABLE = f\"{BATTERY}.Charging.IsChargingCableConnected\"",
+       "replace": "CABLE = f\"{BATTERY}.Charging.IsChargingCableConnected\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "TIME_LEFT = f\"{BATTERY}.Charging.TimeToComplete\"",
+       "replace": "TIME_LEFT = f\"{BATTERY}.Charging.TimeToComplete\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Powertrain.TractionBattery.StateOfCharge.Current\"",
+       "replace": "path\": \"Vehicle.Powertrain.TractionBattery.StateOfCharge.Current\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected\"",
+       "replace": "path\": \"Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Powertrain.TractionBattery.Charging.TimeToComplete\"",
+       "replace": "path\": \"Vehicle.Powertrain.TractionBattery.Charging.TimeToComplete\""
+      }
+     ],
+     "explanation": "VSS 5.1 updates path naming conventions; update signal paths to match the new specification.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "hold",
+     "ms": 58070,
+     "input_tokens": 955,
+     "output_tokens": 319,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1477
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 58070,
+   "usd": 0.0,
+   "input_tokens": 955,
+   "output_tokens": 319,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   }
+  },
+  {
+   "case": "C06",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/view.cpp",
+       "find": "const float speed = vehicle.get(vss::Vehicle::OBD::EngineSpeed);",
+       "replace": "const float speed = vehicle.get(vss::Vehicle::OBD::EngineSpeed);"
+      },
+      {
+       "file": "src/view.cpp",
+       "find": "const float coolant = vehicle.get(vss::Vehicle::OBD::CoolantTemperature);",
+       "replace": "const float coolant = vehicle.get(vss::Vehicle::OBD::CoolantTemperature);"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    \"path\": \"Vehicle.OBD.EngineSpeed\",",
+       "replace": "    \"path\": \"Vehicle.OBD.EngineSpeed\","
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    \"path\": \"Vehicle.OBD.CoolantTemperature\",",
+       "replace": "    \"path\": \"Vehicle.OBD.CoolantTemperature\","
+      }
+     ],
+     "explanation": "The vehicle interface has moved from VSS 4.0 to VSS 5.1, so the signal paths in the app must be updated to match the new VSS 5.1 namespace structure.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "hold",
+     "ms": 50767,
+     "input_tokens": 1044,
+     "output_tokens": 278,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 3508
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 50767,
+   "usd": 0.0,
+   "input_tokens": 1044,
+   "output_tokens": 278,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss5.1+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   }
+  },
+  {
+   "case": "C07",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "ODOMETER = \"Vehicle.TraveledDistance\"",
+       "replace": "ODOMETER = \"Vehicle.TraveledDistance.Km\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "TRIP = \"Vehicle.TripMeterReading\"",
+       "replace": "TRIP = \"Vehicle.TripMeterReading.Km\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "SERVICE = \"Vehicle.Service.DistanceToService\"",
+       "replace": "SERVICE = \"Vehicle.Service.DistanceToService.Km\""
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "card = view(FakeVehicle({ODOMETER: 18250.42, TRIP: 36.75, SERVICE: 1480.0}))",
+       "replace": "card = view(FakeVehicle({ODOMETER: 18250.42, TRIP: 36.75, SERVICE: 1480.0}))"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "card = view(FakeVehicle({ODOMETER: 30100.0, TRIP: 0.0, SERVICE: -120.0}))",
+       "replace": "card = view(FakeVehicle({ODOMETER: 30100.0, TRIP: 0.0, SERVICE: -120.0}))"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.TraveledDistance\"",
+       "replace": "path\": \"Vehicle.TraveledDistance.Km\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.TripMeterReading\"",
+       "replace": "path\": \"Vehicle.TripMeterReading.Km\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Service.DistanceToService\"",
+       "replace": "path\": \"Vehicle.Service.DistanceToService.Km\""
+      }
+     ],
+     "explanation": "VSS 6.0 updates the signal paths in the vehicle interface, so the app must update the signal paths to match the new specification.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..9d0949b 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,15 +9,15 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.TraveledDistance\",\n+              \"path\": \"Vehicle.TraveledDistance.Km\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.TripMeterReading\",\n+              \"path\": \"Vehicle.TripMeterReading.Km\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Service.DistanceToService\",\n+              \"path\": \"Vehicle.Service.DistanceToService.Km\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex fc747fd..5852e40 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,9 +2,9 @@\n \n from lane_sdk import serve\n \n-ODOMETER = \"Vehicle.TraveledDistance\"\n-TRIP = \"Vehicle.TripMeterReading\"\n-SERVICE = \"Vehicle.Service.DistanceToService\"\n+ODOMETER = \"Vehicle.TraveledDistance.Km\"\n+TRIP = \"Vehicle.TripMeterReading.Km\"\n+SERVICE = \"Vehicle.Service.DistanceToService.Km\"\n \n \n def view(vehicle) -> dict:\n",
+     "decision": "hold",
+     "ms": 75261,
+     "input_tokens": 962,
+     "output_tokens": 458,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "contract",
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1206
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..9d0949b 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,15 +9,15 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.TraveledDistance\",\n+              \"path\": \"Vehicle.TraveledDistance.Km\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.TripMeterReading\",\n+              \"path\": \"Vehicle.TripMeterReading.Km\",\n               \"access\": \"read\"\n             },\n             {\n-              \"path\": \"Vehicle.Service.DistanceToService\",\n+              \"path\": \"Vehicle.Service.DistanceToService.Km\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex fc747fd..5852e40 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,9 +2,9 @@\n \n from lane_sdk import serve\n \n-ODOMETER = \"Vehicle.TraveledDistance\"\n-TRIP = \"Vehicle.TripMeterReading\"\n-SERVICE = \"Vehicle.Service.DistanceToService\"\n+ODOMETER = \"Vehicle.TraveledDistance.Km\"\n+TRIP = \"Vehicle.TripMeterReading.Km\"\n+SERVICE = \"Vehicle.Service.DistanceToService.Km\"\n \n \n def view(vehicle) -> dict:\n",
+   "accepted_in_loop": false,
+   "ms": 75261,
+   "usd": 0.0,
+   "input_tokens": 962,
+   "output_tokens": 458,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 12
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 12
+   }
+  },
+  {
+   "case": "C08",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"",
+       "replace": "POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\""
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True}",
+       "replace": "f\"{SEAT}.PositionMM\": 420, f\"{SEAT}.IsOccupied\": True}"
+      },
+      {
+       "file": "tests/test_app.py",
+       "find": "f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False}",
+       "replace": "f\"{SEAT}.PositionMM\": 0, f\"{SEAT}.IsOccupied\": False}"
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"",
+       "replace": "path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"",
+       "replace": "path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\""
+      }
+     ],
+     "explanation": "VSS 6.0 updates the signal paths in the vehicle signal specification, so the app must update the signal paths to match the new interface version.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..fdb219e 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..b102eb1 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n+POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\"\n OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..30c46cd 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.PositionMM\": 420, f\"{SEAT}.IsOccupied\": True})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.PositionMM\": 0, f\"{SEAT}.IsOccupied\": False})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+     "decision": "hold",
+     "ms": 64928,
+     "input_tokens": 852,
+     "output_tokens": 418,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1363
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex ca6f9aa..fdb219e 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\",\n+              \"path\": \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\",\n               \"access\": \"read\"\n             },\n             {\ndiff --git a/src/app.py b/src/app.py\nindex 1f9419b..b102eb1 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.Position\"\n+POSITION = \"Vehicle.Cabin.Seat.Row1.DriverSide.PositionMM\"\n OCCUPIED = \"Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied\"\n \n \ndiff --git a/tests/test_app.py b/tests/test_app.py\nindex 97ef97d..30c46cd 100644\n--- a/tests/test_app.py\n+++ b/tests/test_app.py\n@@ -5,10 +5,10 @@ SEAT = \"Vehicle.Cabin.Seat.Row1.DriverSide\"\n \n \n def test_occupied_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 420, f\"{SEAT}.IsOccupied\": True})\n+    vehicle = FakeVehicle({f\"{SEAT}.PositionMM\": 420, f\"{SEAT}.IsOccupied\": True})\n     assert view(vehicle) == {\"position_mm\": 420, \"driver_present\": True}\n \n \n def test_empty_seat():\n-    vehicle = FakeVehicle({f\"{SEAT}.Position\": 0, f\"{SEAT}.IsOccupied\": False})\n+    vehicle = FakeVehicle({f\"{SEAT}.PositionMM\": 0, f\"{SEAT}.IsOccupied\": False})\n     assert view(vehicle) == {\"position_mm\": 0, \"driver_present\": False}\n",
+   "accepted_in_loop": false,
+   "ms": 64928,
+   "usd": 0.0,
+   "input_tokens": 852,
+   "output_tokens": 418,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 8
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 8
+   }
+  },
+  {
+   "case": "C09",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\"",
+       "replace": "MIRROR_LEFT = \"Vehicle.Body.Mirrors.DriverSide.Pan\""
+      },
+      {
+       "file": "src/app.py",
+       "find": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\"",
+       "replace": "MIRROR_UP = \"Vehicle.Body.Mirrors.DriverSide.Tilt\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\"",
+       "replace": "path\": \"Vehicle.Body.Mirrors.DriverSide.Pan\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\"",
+       "replace": "path\": \"Vehicle.Body.Mirrors.DriverSide.Tilt\""
+      }
+     ],
+     "explanation": "The vehicle interface has moved from VSS 5.1 to VSS 6.0, so the signal paths in the app and manifest must be updated to match the new specification.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "hold",
+     "ms": 39550,
+     "input_tokens": 845,
+     "output_tokens": 229,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1237
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 39550,
+   "usd": 0.0,
+   "input_tokens": 845,
+   "output_tokens": 229,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   }
+  },
+  {
+   "case": "C10",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "src/app.py",
+       "find": "SPEED = \"Vehicle.Speed\"",
+       "replace": "SPEED = \"Vehicle.Speed.KmPerHour\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "    \"path\": \"Vehicle.Speed\"",
+       "replace": "    \"path\": \"Vehicle.Speed.KmPerHour\""
+      }
+     ],
+     "explanation": "VSS 6.0 updates the signal path for speed; update the app to use the new path and update the manifest to reflect the correct signal specification.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex c3f092f..5986cbe 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Speed\",\n+              \"path\": \"Vehicle.Speed.KmPerHour\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 2c46ab1..4f53e06 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-SPEED = \"Vehicle.Speed\"\n+SPEED = \"Vehicle.Speed.KmPerHour\"\n \n \n def view(vehicle) -> dict:\n",
+     "decision": "hold",
+     "ms": 21668,
+     "input_tokens": 679,
+     "output_tokens": 135,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1200
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex c3f092f..5986cbe 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -9,7 +9,7 @@\n         \"datapoints\": {\n           \"required\": [\n             {\n-              \"path\": \"Vehicle.Speed\",\n+              \"path\": \"Vehicle.Speed.KmPerHour\",\n               \"access\": \"read\"\n             }\n           ]\ndiff --git a/src/app.py b/src/app.py\nindex 2c46ab1..4f53e06 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -2,7 +2,7 @@\n \n from lane_sdk import serve\n \n-SPEED = \"Vehicle.Speed\"\n+SPEED = \"Vehicle.Speed.KmPerHour\"\n \n \n def view(vehicle) -> dict:\n",
+   "accepted_in_loop": false,
+   "ms": 21668,
+   "usd": 0.0,
+   "input_tokens": 679,
+   "output_tokens": 135,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [
+     "unneeded"
+    ],
+    "changed_lines": 4
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [
+     "unneeded"
+    ],
+    "changed_lines": 4
+   }
+  },
+  {
+   "case": "C11",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [],
+     "explanation": "The vehicle interface updated from Databroker 0.4.4 to 0.7.2, but the signal path and output remain unchanged; no code or manifest edits are needed as the signal vss::Vehicle::Speed is still available and the output format is unchanged.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "hold",
+     "ms": 18912,
+     "input_tokens": 848,
+     "output_tokens": 72,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "matrix"
+     ],
+     "verify_ms": 3713
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 18912,
+   "usd": 0.0,
+   "input_tokens": 848,
+   "output_tokens": 72,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss4.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   }
+  },
+  {
+   "case": "C12",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [
+      {
+       "file": "AppManifest.json",
+       "find": "    \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v5.1/vss.json\"",
+       "replace": "    \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.0/vss.json\""
+      },
+      {
+       "file": "AppManifest.json",
+       "find": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]",
+       "replace": "        \"required\": [\n            {\n              \"path\": \"Vehicle.TraveledDistance\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.TripMeterReading\",\n              \"access\": \"read\"\n            },\n            {\n              \"path\": \"Vehicle.Service.DistanceToService\",\n              \"access\": \"read\"\n            }\n          ]\n      "
+      }
+     ],
+     "explanation": "The vehicle interface changed to support VSS 6.0, which requires updating the AppManifest.json to list the correct signal paths and versions in the required signals list.",
+     "apply_errors": [],
+     "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..dece5a0 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -5,7 +5,7 @@\n     {\n       \"type\": \"vehicle-signal-interface\",\n       \"config\": {\n-        \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v5.1/vss.json\",\n+        \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.0/vss.json\",\n         \"datapoints\": {\n           \"required\": [\n             {\n@@ -21,6 +21,7 @@\n               \"access\": \"read\"\n             }\n           ]\n+      \n         }\n       }\n     },\n",
+     "decision": "hold",
+     "ms": 65582,
+     "input_tokens": 972,
+     "output_tokens": 333,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "matrix"
+     ],
+     "verify_ms": 1498
+    }
+   ],
+   "patch": "diff --git a/AppManifest.json b/AppManifest.json\nindex 0cc3f9c..dece5a0 100644\n--- a/AppManifest.json\n+++ b/AppManifest.json\n@@ -5,7 +5,7 @@\n     {\n       \"type\": \"vehicle-signal-interface\",\n       \"config\": {\n-        \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v5.1/vss.json\",\n+        \"src\": \"https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.0/vss.json\",\n         \"datapoints\": {\n           \"required\": [\n             {\n@@ -21,6 +21,7 @@\n               \"access\": \"read\"\n             }\n           ]\n+      \n         }\n       }\n     },\n",
+   "accepted_in_loop": false,
+   "ms": 65582,
+   "usd": 0.0,
+   "input_tokens": 972,
+   "output_tokens": 333,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 3
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:behaviour"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "approve",
+     "lane": "hold"
+    },
+    "reasons": [
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 3
+   }
+  },
+  {
+   "case": "C13",
+   "arm": "blind",
+   "model": "qwen3-4b-instruct",
+   "attempts": [
+    {
+     "attempt": 1,
+     "edits": [],
+     "explanation": "The app must work with both VSS 5.1 and VSS 6.0, so the required signals in AppManifest.json must be updated to reference the correct signal paths as defined in the newer VSS 6.0 specification, which may have changed path naming or structure. However, based on the current SDK reference and signal paths, the paths remain consistent across versions. Therefore, no changes are needed to the app or tests, and the manifest already correctly references the signals. Thus, no edits are required.",
+     "apply_errors": [],
+     "patch": "",
+     "decision": "hold",
+     "ms": 29836,
+     "input_tokens": 862,
+     "output_tokens": 121,
+     "usd": 0.0,
+     "error": null,
+     "reasons": [
+      "contract",
+      "matrix"
+     ],
+     "verify_ms": 1537
+    }
+   ],
+   "patch": "",
+   "accepted_in_loop": false,
+   "ms": 29836,
+   "usd": 0.0,
+   "input_tokens": 862,
+   "output_tokens": 121,
+   "first": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
+   },
+   "final": {
+    "build": "pass",
+    "unit": "pass",
+    "correct": false,
+    "audit_failures": [
+     "vss6.0+kdb0.7.2:service"
+    ],
+    "decisions": {
+     "build_unit": "approve",
+     "static": "hold",
+     "lane": "hold"
+    },
+    "reasons": [
+     "contract",
+     "matrix"
+    ],
+    "guard": [],
+    "changed_lines": 0
    }
   }
  ]

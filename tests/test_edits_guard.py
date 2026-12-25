@@ -118,3 +118,16 @@ def test_free_combination_is_parsed_and_validated():
     for bad in ("trip-summary@9.9+kdb0.7.2", "trip-summary@4.0+kdb0.7.2", "nope@6.0+kdb0.7.2", "../x@6.0+kdb0.7.2"):
         with pytest.raises(workspace.LaneError):
             workspace.case(bad)
+
+
+def test_line_breaks_written_as_backslash_n_are_read_as_line_breaks():
+    find = 'return {\\n    "odometer_km": round(vehicle.get(ODOMETER), 1),'
+    replace = 'return {\\n    "odometer_km": round(vehicle.get(ODOMETER) / 1000, 1),'
+    patch, errors = patch_of([{"file": "src/app.py", "find": find, "replace": replace}])
+    assert not errors and '+        "odometer_km": round(vehicle.get(ODOMETER) / 1000, 1),' in patch and "\\n" not in patch.split("@@")[-1]
+
+
+def test_a_find_that_skips_a_line_is_rejected_with_the_place_where_it_breaks():
+    find = '"path": "Vehicle.TraveledDistance",\n"access": "read"\n}'  # the file has `},` there
+    _, errors = patch_of([{"file": "AppManifest.json", "find": find, "replace": "x"}])
+    assert "3번째 줄" in errors[0] and "'},'" in errors[0]

@@ -109,6 +109,8 @@ def repairs() -> str:
                     [[ARMS[k], arms[k]["n"], arms[k]["built"], arms[k]["correct"], arms[k]["lane_ok"], arms[k]["legacy_wrong"],
                       arms[k]["lane_wrong"], f"{arms[k]['attempts'] / arms[k]['n']:.1f}", f"{arms[k]['ms'] / arms[k]['n'] / 1000:.0f}초"]
                      for k in order])
+            + "\n\n\"변경 분석을 주고 1회 제안\" 줄은 따로 돌린 것이 아니라 반복 실행의 첫 시도입니다. "
+              "모델을 부른 실행은 사례당 두 번(분석 없이 1회, 분석을 주고 반복)입니다."
             + "\n\n사례별 (변경 분석 포함):\n\n"
             + table(["사례", "1회 제안", "반복 후", "시도", "최종 판정", "모델 시간"], sorted(detail))
             + f"\n\n토큰: 입력 {tokens_in:,} / 출력 {tokens_out:,}. "
