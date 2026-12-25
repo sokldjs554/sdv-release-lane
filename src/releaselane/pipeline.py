@@ -17,7 +17,8 @@ from .repair import guard
 
 
 def _canonical(value) -> bytes:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    # An app may answer with text that is not valid UTF-8 once decoded (lone surrogates); that must not stop a run.
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "backslashreplace")
 
 
 def evidence_digest(run: dict) -> str:
@@ -25,7 +26,9 @@ def evidence_digest(run: dict) -> str:
     cells = [{k: c[k] for k in ("artifact", "env", "status", "stage", "checks")} for c in run["cells"]]
     return hashlib.sha256(_canonical({
         "case": run["case"]["id"], "patch": run["patch_sha256"], "artifact": run["candidate"]["digest"],
-        "inputs": run["inputs"], "cells": cells, "decision": run["gate"]["decision"]})).hexdigest()
+        "inputs": run["inputs"], "cells": cells, "required": run["required"],
+        "violations": [[v["rule"], v["severity"], v["file"]] for v in run["violations"]],
+        "decisions": {policy: verdict["decision"] for policy, verdict in sorted(run["gates"].items())}})).hexdigest()
 
 
 def verify(case: workspace.Case, patch: str, environments: list[runner.Environment] | None = None,

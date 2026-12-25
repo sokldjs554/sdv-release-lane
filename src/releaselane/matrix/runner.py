@@ -130,8 +130,9 @@ def compare(app: workspace.App, scenario: str, carried: dict, status: int, body:
         if rule["truth"] not in carried:
             continue
         expected = carried[rule["truth"]]
-        actual = body.get(name) if status == 200 and isinstance(body, dict) else None
-        ok = status == 200 and name in body and _same(expected, actual, rule["tolerance"])
+        answered = status == 200 and isinstance(body, dict)  # an app can answer 200 with null or a number
+        actual = body.get(name) if answered else None
+        ok = answered and name in body and _same(expected, actual, rule["tolerance"])
         checks.append({"scenario": scenario, "field": name, "expected": expected, "actual": actual, "ok": ok})
     return checks
 

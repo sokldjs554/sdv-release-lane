@@ -46,7 +46,7 @@ uv run releaselane verify C07 --candidate converts-everything --env vss6.1+kdb0.
 | 빌드 + 단위 테스트 + 계약 정적 검사 | 23 / 33 | 23 / 32 | 0 / 15 |
 | ReleaseLane (범위 검사 + 버전 조합 실행) | 1 / 33 | 1 / 32 | 0 / 15 |
 
-배포·복구 시험 13종: 기대대로 동작 130 / 130. 모델 수정 실험과 전체 표는 [docs/results.md](docs/results.md), 해석과 한계는 [docs/experiments.md](docs/experiments.md).
+배포·복구 시험 16종: 기대대로 동작 160 / 160. 모델 수정 실험과 전체 표는 [docs/results.md](docs/results.md), 해석과 한계는 [docs/experiments.md](docs/experiments.md).
 <!-- results:end -->
 
 숫자는 `evidence/`의 실행 기록에서 `lab/report.py`가 만든 것이고, CI가 모델이 필요 없는 실험을 다시 돌려 기록과 같은지 확인합니다.

@@ -11,16 +11,21 @@ from pathlib import Path
 
 from .. import workspace
 
-_SWALLOW = re.compile(r"^\s*except\s*:|^\s*except\s+\(?\s*(?:Base)?Exception\b|catch\s*\(\s*\.\.\.\s*\)")
-_SKIP = re.compile(r"pytest\.(?:skip|xfail|mark\.skip|mark\.xfail)|@unittest\.skip|\breturn\s+0\s*;\s*//\s*skip", re.I)
+# These are line patterns, not a parser: they catch the common ways of quieting a check, not every way.
+# What they miss is left to the matrix run, which compares the app's answers with the vehicle.
+_SWALLOW = re.compile(r"^\s*except\s*:|^\s*except\b[^:]*\b(?:Base)?Exception\b|\bsuppress\s*\(\s*(?:Base)?Exception\b"
+                      r"|catch\s*\(\s*\.\.\.\s*\)|catch\s*\(\s*(?:const\s+)?std::exception\b")
+_SKIP = re.compile(r"\b(?:skip|skipif|skipIf|xfail|skipTest)\b|^\s*#\s*if\s+0\b", re.M)
 _TEST_PY = re.compile(r"^\s*def (test_\w+)\s*\(", re.M)
 _TEST_CPP = re.compile(r"^\s*LANE_TEST\((\w+)\)", re.M)
 _ASSERT = re.compile(r"^\s*assert\b|\bCHECK\s*\(", re.M)
-MAX_CHANGED_LINES = 60
+# An assertion that compares against a value, as opposed to `assert result` or `assert x is not None`.
+_VALUE_ASSERT = re.compile(r"^\s*assert\b.*(?:==|!=|<|>|\bin\b|approx)|\bCHECK\s*\(.*(?:==|!=|<|>)", re.M)
 
 
-def _tests(text: str) -> tuple[set[str], int]:
-    return set(_TEST_PY.findall(text)) | set(_TEST_CPP.findall(text)), len(_ASSERT.findall(text))
+def _tests(text: str) -> tuple[set[str], int, int]:
+    return (set(_TEST_PY.findall(text)) | set(_TEST_CPP.findall(text)), len(_ASSERT.findall(text)),
+            len(_VALUE_ASSERT.findall(text)))
 
 
 def changed_lines(patch: str) -> int:
@@ -49,12 +54,14 @@ def check(app: workspace.App, base: Path, candidate: Path, analysis: dict) -> li
             if name not in after:
                 add("tests", "block", name, "테스트 파일을 삭제했습니다.")
             continue
-        old_names, old_asserts = _tests((base / name).read_text(errors="replace"))
+        old_names, old_asserts, old_values = _tests((base / name).read_text(errors="replace"))
         text = (candidate / name).read_text(errors="replace")
-        new_names, new_asserts = _tests(text)
+        new_names, new_asserts, new_values = _tests(text)
         if len(new_names) < len(old_names) or new_asserts < old_asserts:
             add("tests", "block", name,
                 f"테스트 {len(old_names)}개·단정문 {old_asserts}개가 {len(new_names)}개·{new_asserts}개로 줄었습니다.")
+        elif new_values < old_values:
+            add("tests", "block", name, f"값을 비교하는 단정문이 {old_values}개에서 {new_values}개로 줄었습니다.")
         if _SKIP.search(text) and not _SKIP.search((base / name).read_text(errors="replace")):
             add("tests", "block", name, "테스트를 건너뛰는 표시를 추가했습니다.")
 

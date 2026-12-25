@@ -9,7 +9,7 @@
    "runs": 10,
    "passed": 10,
    "ok": true,
-   "note": "배포 중앙값 224 ms",
+   "note": "배포 중앙값 170 ms",
    "failures": []
   },
   {
@@ -59,7 +59,7 @@
    "runs": 10,
    "passed": 10,
    "ok": true,
-   "note": "배포 중앙값 179 ms · 복구 중앙값 172 ms",
+   "note": "배포 중앙값 148 ms · 복구 중앙값 144 ms",
    "failures": []
   },
   {
@@ -69,13 +69,13 @@
    "runs": 10,
    "passed": 10,
    "ok": true,
-   "note": "복구 중앙값 156 ms",
+   "note": "실패 감지 중앙값 297 ms · 복구 중앙값 141 ms",
    "failures": []
   },
   {
    "id": "t_crash_before_start",
    "title": "새 앱 기동 전에 배포 프로세스 강제 종료",
-   "expect": "재시작 시 중단으로 기록, 이전 릴리스 정상",
+   "expect": "재시작 시 중단으로 기록, 남은 프로세스 없음, 다시 쓸 때 이전 릴리스 정상",
    "runs": 10,
    "passed": 10,
    "ok": true,
@@ -85,7 +85,7 @@
   {
    "id": "t_crash_after_start",
    "title": "새 앱 기동 후 점검 전에 강제 종료",
-   "expect": "재시작 시 새 앱 제거, 이전 릴리스 정상",
+   "expect": "재시작 시 새 앱 제거, 남은 프로세스 없음, 다시 쓸 때 이전 릴리스 정상",
    "runs": 10,
    "passed": 10,
    "ok": true,
@@ -96,6 +96,36 @@
    "id": "t_tampered_artifact",
    "title": "검증 뒤 저장된 산출물 변조",
    "expect": "해시 불일치로 기동하지 않고 이전 릴리스 유지",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_injected_cache",
+   "title": "검증 뒤 산출물 폴더에 인터프리터 캐시 파일 추가",
+   "expect": "해시 불일치로 기동하지 않고 이전 릴리스 유지",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_unexpected_error",
+   "title": "배포 도중 실행 계층에서 예상하지 못한 예외",
+   "expect": "릴리스를 복구됨으로 끝내고 이전 릴리스 정상",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_key_reused",
+   "title": "이미 쓴 요청 키로 다른 실행을 배포 요청",
+   "expect": "거부, 기존 릴리스 유지",
    "runs": 10,
    "passed": 10,
    "ok": true,
@@ -133,6 +163,6 @@
    "failures": []
   }
  ],
- "finished_at": "2026-12-25T12:10:50+00:00",
+ "finished_at": "2026-12-25T12:55:09+00:00",
  "note": "시험마다 새 상태 폴더와 새 가상 차량에서 시작했습니다. 한 대의 컴퓨터, 프로세스 한 벌에서의 결과입니다."
 }

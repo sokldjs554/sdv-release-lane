@@ -6,6 +6,8 @@ services:
     environment:
       # public: 저장소에 있는 수정안만 실행 / local: 직접 고친 코드도 실행 (자기 컴퓨터에서만 쓰세요)
       RELEASELANE_MODE: ${RELEASELANE_MODE:-local}
+      # local 모드는 localhost 주소로 온 요청만 받습니다. 다른 이름으로 접속하려면 쉼표로 구분해 적으세요.
+      RELEASELANE_HOSTS: ${RELEASELANE_HOSTS:-}
       RELEASELANE_LLM_URL: ${RELEASELANE_LLM_URL:-}
       RELEASELANE_LLM_MODEL: ${RELEASELANE_LLM_MODEL:-}
       RELEASELANE_LLM_KEY: ${RELEASELANE_LLM_KEY:-}

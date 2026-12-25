@@ -15,6 +15,7 @@ from .. import proc, toolchain, workspace
 from ..matrix import runner, vehicle
 
 RUNTIME_IMAGE = "releaselane-runtime:1"
+LOG_LIMIT = 2_000_000  # bytes per bench log before it is cut back
 
 
 def _alive(pid: int, tag: str) -> bool:
@@ -37,6 +38,29 @@ def _kill(pid: int, tag: str) -> None:
             time.sleep(0.02)
 
 
+def _tagged(mark: bytes, also: bytes = b"") -> list[int]:
+    """PIDs whose environment carries the mark: finds children that outlived their group leader, and strays."""
+    found = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            try:
+                environ = (entry / "environ").read_bytes()
+            except OSError:
+                continue
+            if mark in environ and also in environ:
+                found.append(int(entry.name))
+    return found
+
+
+def _kill_all(pids: list[int]) -> int:
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    return len(pids)
+
+
 class ProcessRuntime:
     """Runs the bench's Databroker and the app as process groups. PIDs go to the ledger for recovery."""
 
@@ -51,6 +75,8 @@ class ProcessRuntime:
         log = self.home / bench / f"{role}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         key, value = tag.split("=", 1)
+        if log.is_file() and log.stat().st_size > LOG_LIMIT:
+            log.write_bytes(proc.tail(log, LOG_LIMIT // 4).encode())
         with log.open("ab") as stream:
             process = subprocess.Popen(argv, cwd=cwd, env={**env, key: value}, stdin=subprocess.DEVNULL,
                                        stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
@@ -62,8 +88,13 @@ class ProcessRuntime:
         row = self.ledger.one("SELECT pid, tag FROM processes WHERE bench=? AND role=?", (bench, role))
         if row:
             _kill(row["pid"], row["tag"])
+            _kill_all(_tagged(row["tag"].encode() + b"\0"))  # a child that the leader left behind
             with self.ledger.write() as conn:
                 conn.execute("DELETE FROM processes WHERE bench=? AND role=?", (bench, role))
+
+    def reap(self, bench: str) -> int:
+        """Kill processes of this bench that were started but never recorded (the server died in between)."""
+        return _kill_all(_tagged(f"LANE_PROC={bench}:".encode(), str(self.home).encode()))
 
     def port(self, bench: str, role: str) -> int | None:
         row = self.ledger.one("SELECT pid, port, tag FROM processes WHERE bench=? AND role=?", (bench, role))
@@ -99,7 +130,7 @@ class ProcessRuntime:
 
 
 class DockerRuntime(ProcessRuntime):
-    """The app runs as a container built from its bundle; the image ID is the released digest."""
+    """The app runs as a container built from its verified bundle; the release records Docker's image ID."""
 
     name = "docker"
 
@@ -175,15 +206,20 @@ def network_args() -> list[str]:
     return args
 
 
-def _wait(port: int, timeout: float = 10) -> None:
+def _wait(port: int, timeout: float = 10, alive=None) -> None:
+    """Wait for the port to open. With `alive`, stop as soon as the process that should open it is gone."""
     import socket
 
-    end = time.monotonic() + timeout
+    end, checked = time.monotonic() + timeout, time.monotonic()
     while time.monotonic() < end:
         with socket.socket() as probe:
             probe.settimeout(0.2)
             if probe.connect_ex(("127.0.0.1", port)) == 0:
                 return
+        if alive is not None and time.monotonic() - checked > 0.25:  # the check can cost a `docker inspect`
+            checked = time.monotonic()
+            if not alive():
+                raise RuntimeError("프로세스가 포트를 열기 전에 종료되었습니다")
         time.sleep(0.03)
     raise RuntimeError(f"port {port} did not open")
 

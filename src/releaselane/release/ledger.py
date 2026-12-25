@@ -14,7 +14,8 @@ from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-TERMINAL = ("active", "rolled_back", "failed", "refused", "superseded", "interrupted")
+# A release that was replaced keeps the state `active`; which one is running is the bench row's `active` column.
+TERMINAL = ("active", "rolled_back", "failed", "interrupted")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
   id TEXT PRIMARY KEY, case_id TEXT NOT NULL, evidence TEXT NOT NULL, decision TEXT NOT NULL,

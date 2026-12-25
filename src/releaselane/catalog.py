@@ -28,7 +28,7 @@ def lane_summary(case: workspace.Case) -> dict:
             "required": [e.id for e in runner.required(case)]}
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=256)
 def base(case_id: str) -> dict:
     """Starting files and the impact analysis of a lane."""
     case = workspace.case(case_id)
@@ -40,7 +40,7 @@ def base(case_id: str) -> dict:
     return {"analysis": report, "files": files}
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=256)
 def patches(case_id: str) -> dict[str, dict]:
     """Prepared patches that apply to this lane's starting source, keyed by `CASE/candidate`."""
     case = workspace.case(case_id)
@@ -62,16 +62,21 @@ def patches(case_id: str) -> dict[str, dict]:
     return found
 
 
+@lru_cache(maxsize=16)
+def _record(path: Path, stamp: int) -> dict:
+    return json.loads(path.read_text())
+
+
 def recorded_proposals(case_id: str) -> dict[str, dict]:
     """Model proposals kept from earlier experiment runs. They are shown as recordings, never as live output."""
     found: dict[str, dict] = {}
     for path in sorted((workspace.ROOT / "evidence").glob("repair-*.json")):
-        data = json.loads(path.read_text())
+        data = _record(path, path.stat().st_mtime_ns)
         for run in data["runs"]:
             if run["case"] != case_id:
                 continue
             for attempt in run["attempts"]:
-                if attempt["error"] or attempt["apply_errors"] or not attempt["patch"]:
+                if attempt["error"] or attempt["apply_errors"] or not attempt["patch"] or attempt.get("repeat"):
                     continue
                 key = f"{path.stem}/{run['arm']}/{attempt['attempt']}"
                 found[key] = {"id": key, "kind": "recorded_proposal", "model": data["model"], "arm": run["arm"],

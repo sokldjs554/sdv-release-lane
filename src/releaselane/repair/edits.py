@@ -18,7 +18,8 @@ def apply(root: Path, edits: list[dict]) -> list[str]:
     for number, edit in enumerate(edits, 1):
         name = edit["file"]
         path = PurePosixPath(name)
-        if path.is_absolute() or ".." in path.parts or ".git" in path.parts or not name or len(name) > 200:
+        if (path.is_absolute() or ".." in path.parts or any(part.lower() == ".git" for part in path.parts) or not name
+                or len(name) > 200 or not name.isprintable()):
             errors.append(f"수정 {number}: 허용하지 않는 경로 {name!r}")
             continue
         target = root / name
@@ -26,8 +27,11 @@ def apply(root: Path, edits: list[dict]) -> list[str]:
             if target.exists():
                 errors.append(f"수정 {number}: {name}은 이미 있습니다. 바꿀 부분을 find에 적어야 합니다.")
                 continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(edit["replace"])
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(edit["replace"])
+            except OSError:
+                errors.append(f"수정 {number}: {name}을 만들 수 없습니다.")
             continue
         if not target.is_file() or target.is_symlink():
             errors.append(f"수정 {number}: {name} 파일이 없습니다.")

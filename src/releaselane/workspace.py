@@ -82,7 +82,7 @@ def case(case_id: str) -> Case:
     """A prepared case (`C07`) or a free combination (`trip-summary@6.1+kdb0.7.2`)."""
     if case_id in cases():
         return cases()[case_id]
-    match = ADHOC.match(case_id)
+    match = ADHOC.fullmatch(case_id)
     if not match:
         raise LaneError(f"사례 {case_id}가 없습니다.")
     name, to_vss, to_broker = match.groups()
@@ -106,11 +106,15 @@ def files(root: Path) -> list[str]:
                   and "__pycache__" not in p.parts)
 
 
-def tree_digest(root: Path) -> str:
+def tree_digest(root: Path, everything: bool = False) -> str:
+    """Content digest of a folder. `everything` is for built artifacts: every file counts, including caches an
+    interpreter would load and the executable bit, so nothing that runs can change under an approved digest."""
     digest = hashlib.sha256()
-    for name in files(root):
+    names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()) if everything else files(root)
+    for name in names:
         content = (root / name).read_bytes()
-        digest.update(f"{name}\0{len(content)}\0".encode() + content)
+        mode = "x" if everything and os.access(root / name, os.X_OK) else ""
+        digest.update(f"{name}\0{mode}{len(content)}\0".encode() + content)
     return digest.hexdigest()
 
 

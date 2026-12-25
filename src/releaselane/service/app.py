@@ -2,13 +2,15 @@
 
 Two modes. `public` (default) executes only source the repository already contains: prepared
 patches and model proposals produced from fixed prompts. `local` also accepts a patch or edited
-files from the person at the keyboard, which means running their code, so it is off by default.
+files from the person at the keyboard, which means running their code, so it is off by default,
+answers only to local host names, and refuses requests that another web site makes on the user's behalf.
 """
 
 from __future__ import annotations
 
 import hashlib
 import hmac
+import itertools
 import json
 import os
 import re
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, catalog, toolchain, workspace
@@ -32,8 +34,9 @@ from ..release import gate
 from ..repair import llm, loop
 from .jobs import Busy, Jobs, RateLimit
 
-SESSION = re.compile(r"^[a-f0-9]{16}$")
-KEY = re.compile(r"^[A-Za-z0-9_.:-]{6,80}$")
+SESSION = re.compile(r"[a-f0-9]{16}")
+KEY = re.compile(r"[A-Za-z0-9_.:-]{6,80}")
+LOCAL_HOSTS = "localhost,127.0.0.1,[::1]"
 
 
 @dataclass
@@ -42,11 +45,21 @@ class Settings:
     token: str | None = field(default_factory=lambda: os.environ.get("RELEASELANE_TOKEN") or None)
     cors: str | None = field(default_factory=lambda: os.environ.get("RELEASELANE_CORS") or None)
     benches: int = field(default_factory=lambda: int(os.environ.get("RELEASELANE_BENCHES", "4")))
+    # Host names this server answers to. Local mode runs the user's code, so it must not answer to a name an
+    # outside page can point at 127.0.0.1 (DNS rebinding). Public mode runs only repository code and takes any name.
+    hosts: str | None = field(default_factory=lambda: os.environ.get("RELEASELANE_HOSTS") or None)
+    # Deploying with the two weaker gates is a demonstration of what they let through. It can be switched off.
+    legacy_gates: bool = field(default_factory=lambda: os.environ.get("RELEASELANE_LEGACY_GATES", "1") != "0")
     web: Path = field(default_factory=lambda: workspace.ROOT / "web")
 
     @property
     def local(self) -> bool:
         return self.mode == "local"
+
+    @property
+    def allowed_hosts(self) -> set[str] | None:
+        names = self.hosts or (LOCAL_HOSTS if self.local else "*")
+        return None if names.strip() == "*" else {n.strip().lower() for n in names.split(",") if n.strip()}
 
     @property
     def max_environments(self) -> int:
@@ -62,7 +75,11 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
     model = llm.from_env() if model == "env" else (model or None)
     jobs = Jobs()
     limits = RateLimit(60 if settings.local else 20)
+    reads = RateLimit(600 if settings.local else 240)
     live_proposals: dict[str, dict] = {}
+    proposal_numbers = itertools.count(1)
+    chain_check = {"at": 0.0, "value": (True, 0)}
+    secret = _secret(lane.state)
     bench_used: dict[str, float] = {}
     bench_lock = threading.Lock()
     started = time.time()
@@ -79,8 +96,28 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
     async def busy(_: Request, exc: Busy):
         return JSONResponse({"error": {"code": "busy", "message": str(exc)}}, status_code=429)
 
+    def hostname(value: str) -> str:
+        value = value.strip().lower()
+        if value.startswith("["):  # IPv6 literal, with or without a port
+            return value.split("]")[0] + "]"
+        return value.split(":", 1)[0]
+
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        api = request.url.path.startswith("/api/")
+        allowed = settings.allowed_hosts
+        if allowed is not None and hostname(request.headers.get("host", "")) not in allowed:
+            return JSONResponse({"error": {"code": "host", "message": "이 주소로는 접근할 수 없습니다."}}, status_code=400)
+        origin = request.headers.get("origin")
+        if api and origin and request.method not in ("GET", "HEAD", "OPTIONS"):
+            # A browser sends Origin with every cross-site write. Only this server's own pages, or the one
+            # origin named in RELEASELANE_CORS, may change state.
+            own = origin.split("://", 1)[-1].lower() == request.headers.get("host", "").lower()
+            if not own and origin != settings.cors:
+                return JSONResponse({"error": {"code": "origin", "message": "다른 사이트에서 온 요청입니다."}}, status_code=403)
+        if api and not reads.allow(client(request)):
+            return JSONResponse({"error": {"code": "rate", "message": "요청이 너무 잦습니다. 잠시 뒤 다시 시도해 주세요."}},
+                                status_code=429)
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
@@ -88,7 +125,7 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'")
-        if request.url.path.startswith("/api/"):
+        if api:
             response.headers["Cache-Control"] = "no-store"
             if settings.cors:
                 response.headers["Access-Control-Allow-Origin"] = settings.cors
@@ -98,11 +135,12 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
 
     @app.options("/api/{rest:path}", include_in_schema=False)
     def preflight(rest: str):
-        return JSONResponse({}, status_code=204 if settings.cors else 404)
+        return Response(status_code=204 if settings.cors else 404)
 
     def client(request: Request) -> str:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        return forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")
+        """The peer address. Behind a reverse proxy the server is started with RELEASELANE_TRUST_PROXY=1, and the
+        web server then fills this in from the proxy's header; a header sent by the client is never read here."""
+        return request.client.host if request.client else "?"
 
     def writer(request: Request) -> str:
         """Every state-changing call passes here: optional token, then the rate limit."""
@@ -119,9 +157,11 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
         if settings.local:
             return "bench"
         session = request.headers.get("x-lane-session", "")
-        if not SESSION.match(session):
+        if not SESSION.fullmatch(session):
             raise HTTPException(400, "세션 값이 필요합니다.")
-        return "s_" + session
+        # The session value is the visitor's only key to their bench, and bench names appear in the public ledger,
+        # so the name is a keyed hash of it rather than the value itself.
+        return "s_" + hmac.new(secret, session.encode(), hashlib.sha256).hexdigest()[:16]
 
     def touch(bench: str) -> None:
         """Keep at most `settings.benches` benches running; the least recently used one is put to sleep."""
@@ -144,6 +184,8 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
 
     def resolve(case: workspace.Case, source: dict) -> tuple[str, dict]:
         """Turn the request's source into a patch. Public mode accepts only patches the server already holds."""
+        if not isinstance(source, dict):
+            raise workspace.LaneError("수정안 형식이 잘못되었습니다.")
         kind = source.get("kind", "none")
         if kind == "none":
             return "", {"kind": "none"}
@@ -262,7 +304,9 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
 
     @app.get("/api/ledger")
     def ledger_view(limit: int = 100):
-        intact, count = lane.ledger.verify_chain()
+        if time.monotonic() - chain_check["at"] > 5:  # re-hashing the whole chain on every request would not scale
+            chain_check.update(at=time.monotonic(), value=lane.ledger.verify_chain())
+        intact, count = chain_check["value"]
         return {"intact": intact, "events": count, "recent": lane.ledger.events(max(1, min(limit, 300)))}
 
     # --- write -----------------------------------------------------------------
@@ -302,9 +346,11 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
             result = loop.repair(case, model, arm, attempt)
             made = []
             for row in result["attempts"]:
-                if row["error"] or row["apply_errors"] or not row["patch"]:
+                if row["error"] or row["apply_errors"] or not row["patch"] or row.get("repeat"):
                     continue
-                key = f"live-{len(live_proposals) + 1}"
+                key = f"live-{next(proposal_numbers)}"
+                while len(live_proposals) >= 50:
+                    live_proposals.pop(next(iter(live_proposals)))
                 live_proposals[key] = {
                     "id": key, "kind": "live_proposal", "lane": case.id, "model": result["model"], "arm": arm,
                     "attempt": row["attempt"], "title": row["explanation"][:200], "patch": row["patch"],
@@ -333,18 +379,22 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
     @app.post("/api/bench")
     def provision(request: Request, body: dict = Body(...), actor: str = Depends(writer)):
         name = bench_name(request)
-        touch(name)
         lane.deployer.provision(name, str(body.get("vss")), str(body.get("broker")), actor)
+        touch(name)
         return bench(request)
 
     @app.post("/api/bench/deploy")
     def deploy_run(request: Request, body: dict = Body(...), actor: str = Depends(writer)):
         name, key = bench_name(request), str(body.get("key", ""))
-        if not KEY.match(key):
+        if not KEY.fullmatch(key):
             raise workspace.LaneError("요청 키 형식이 잘못되었습니다.")
         policy = body.get("policy", "lane")
         if policy not in gate.POLICIES:
             raise workspace.LaneError("알 수 없는 판정 방식입니다.")
+        if policy != "lane" and not settings.legacy_gates:
+            raise HTTPException(403, "이 서버는 ReleaseLane 판정으로만 배포합니다.")
+        if not lane.deployer.exists(name):
+            raise workspace.LaneError("시험 차량을 먼저 준비하세요.")
         touch(name)
         lane.deployer.wake(name)
         release = lane.deployer.deploy(name, str(body.get("run_id")), key, actor, policy, wait=False)
@@ -353,8 +403,10 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
     @app.post("/api/bench/rollback")
     def rollback(request: Request, body: dict = Body(...), actor: str = Depends(writer)):
         name, key = bench_name(request), str(body.get("key", ""))
-        if not KEY.match(key):
+        if not KEY.fullmatch(key):
             raise workspace.LaneError("요청 키 형식이 잘못되었습니다.")
+        if not lane.deployer.exists(name):
+            raise workspace.LaneError("시험 차량을 먼저 준비하세요.")
         touch(name)
         lane.deployer.wake(name)
         release = lane.deployer.rollback(name, key, actor)
@@ -367,6 +419,18 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
 
         app.mount("/", StaticFiles(directory=settings.web), name="web")
     return app
+
+
+def _secret(state: Path) -> bytes:
+    """A random key kept with the server's state, so bench names stay the same across restarts."""
+    path = Path(state) / "secret"
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        staging = path.with_name(f"secret.{os.getpid()}")
+        staging.touch(mode=0o600)
+        staging.write_bytes(os.urandom(32))
+        os.replace(staging, path)
+    return path.read_bytes()
 
 
 def default_app() -> FastAPI:

@@ -126,7 +126,7 @@ def model_header(contract: str) -> Path:
 
 
 def _digest(bundle: Path) -> str:
-    return "sha256:" + workspace.tree_digest(bundle)
+    return "sha256:" + workspace.tree_digest(bundle, everything=True)
 
 
 def _python(app: workspace.App, src: Path, bundle: Path, home: Path) -> list[Stage]:

@@ -42,3 +42,13 @@ def test_deprecated_signal_is_no_longer_published():
     old, _ = vehicle.encode(STATES[0], "5.1")
     new, _ = vehicle.encode(STATES[0], "6.0")
     assert "Vehicle.Body.Mirrors.DriverSide.Pan" in old and "Vehicle.Body.Mirrors.DriverSide.Pan" not in new
+
+
+@pytest.mark.parametrize("body", [None, 7, [1, 2], "text"])
+def test_an_answer_that_is_not_an_object_fails_the_check_instead_of_the_run(body):
+    from releaselane import workspace
+    from releaselane.matrix import runner
+
+    app = workspace.app("trip-summary")
+    checks = runner.compare(app, "city", {rule["truth"]: 1.0 for rule in app.view.values()}, 200, body)
+    assert checks and not any(c["ok"] for c in checks)

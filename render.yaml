@@ -12,3 +12,6 @@ services:
         value: "3"
       - key: RELEASELANE_STATE
         value: /tmp/releaselane
+      # Render's proxy is in front, so the client address comes from its forwarding header.
+      - key: RELEASELANE_TRUST_PROXY
+        value: "1"

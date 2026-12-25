@@ -8,7 +8,7 @@ SESSION = {"x-lane-session": "0123456789abcdef"}
 
 
 def client(lane, **settings):
-    return TestClient(create_app(lane, Settings(**settings), model=None))
+    return TestClient(create_app(lane, Settings(**settings), model=None), base_url="http://localhost")
 
 
 def finish(api, job):
@@ -89,3 +89,43 @@ def test_security_headers(lane):
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "script-src 'self'" in response.headers["content-security-policy"]
     assert response.headers["cache-control"] == "no-store"
+
+
+def test_local_mode_answers_only_to_local_names_and_its_own_pages(lane):
+    api = client(lane, mode="local")
+    body = {"source": {"kind": "none"}}
+    # DNS rebinding: an outside page reaches 127.0.0.1 under its own host name.
+    assert api.post("/api/lanes/C10/runs", json=body, headers={"host": "evil.example:8000"}).status_code == 400
+    assert api.get("/", headers={"host": "evil.example"}).status_code == 400
+    # A cross-site request that does reach the right host is refused by its Origin.
+    assert api.post("/api/lanes/C10/runs", json=body, headers={"origin": "https://evil.example"}).status_code == 403
+    assert api.post("/api/lanes/C10/runs", json=body, headers={"origin": "http://localhost"}).status_code == 202
+    assert client(lane, mode="local", hosts="lab.internal").get("/api/meta", headers={"host": "lab.internal"}).status_code == 200
+    assert client(lane).get("/api/meta", headers={"host": "anything.example"}).status_code == 200  # public mode
+
+
+def test_a_forwarding_header_from_the_client_does_not_reset_the_rate_limit(lane):
+    api = client(lane)
+    codes = [api.post("/api/runs/none/approve", json={"evidence_sha256": "x"}, headers={"x-forwarded-for": f"10.0.0.{n}"}).status_code
+             for n in range(25)]
+    assert codes.count(429) == 5
+
+
+def test_the_public_ledger_does_not_reveal_a_visitors_session(lane):
+    api = client(lane)
+    assert api.post("/api/bench", json={"vss": "5.1", "broker": "0.6.1"}, headers=SESSION).json()["exists"]
+    text = api.get("/api/ledger").text
+    assert SESSION["x-lane-session"] not in text and "provision" in text
+    other = {"x-lane-session": "fedcba9876543210"}
+    assert not api.get("/api/bench", headers=other).json()["exists"]
+    assert api.post("/api/bench/deploy", json={"run_id": "x", "key": "req-000001"}, headers=other).status_code == 400
+    assert api.get("/api/bench", headers=SESSION).json()["exists"]  # the same session finds its bench again
+
+
+def test_malformed_requests_are_answered_not_crashed(lane):
+    api = client(lane)
+    assert api.post("/api/lanes/C07/runs", json={"source": "catalog"}).status_code == 400
+    assert api.post("/api/bench/deploy", json={"run_id": "x", "key": "req-000001\n"}, headers=SESSION).status_code == 400
+    assert api.get("/api/lanes/trip-summary@6.1+kdb0.7.2%0A").status_code == 400
+    assert client(lane, legacy_gates=False).post(
+        "/api/bench/deploy", json={"run_id": "x", "key": "req-000001", "policy": "build_unit"}, headers=SESSION).status_code == 403

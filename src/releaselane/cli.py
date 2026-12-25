@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -83,7 +84,10 @@ def cmd_verify(args) -> int:
 def cmd_serve(args) -> int:
     import uvicorn
 
-    uvicorn.run("releaselane.service.app:default_app", factory=True, host=args.host, port=args.port, log_level="info")
+    # Forwarding headers are believed only when the operator says a reverse proxy sits in front.
+    behind_proxy = os.environ.get("RELEASELANE_TRUST_PROXY") == "1"
+    uvicorn.run("releaselane.service.app:default_app", factory=True, host=args.host, port=args.port, log_level="info",
+                proxy_headers=behind_proxy, forwarded_allow_ips="*" if behind_proxy else None)
     return 0
 
 

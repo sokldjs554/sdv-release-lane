@@ -31,7 +31,7 @@ def test_ambiguous_or_missing_snippets_are_rejected_with_a_hint():
     assert "가장 비슷한 줄" in missing[0] and "TraveledDistance" in missing[0]
 
 
-@pytest.mark.parametrize("name", ["../escape.py", "/etc/passwd", ".git/config", ""])
+@pytest.mark.parametrize("name", ["../escape.py", "/etc/passwd", ".git/config", ".GIT/config", "", "src/app.py/x", "a\x00b"])
 def test_paths_outside_the_app_are_refused(name):
     _, errors = patch_of([{"file": name, "find": "", "replace": "x"}])
     assert errors
@@ -57,6 +57,46 @@ def test_guard_blocks_swallowed_errors(tmp_path):
     change = {"file": "src/app.py", "find": "def view(vehicle) -> dict:\n    return {",
               "replace": "def view(vehicle) -> dict:\n    try:\n        return _v(vehicle)\n    except Exception:\n        return {}\n\n\ndef _v(vehicle) -> dict:\n    return {"}
     assert violations(tmp_path, [change])["swallow"] == "block"
+
+
+@pytest.mark.parametrize("handler", ["except (KeyError, Exception):", "except BaseException as error:"])
+def test_guard_blocks_swallowing_in_other_spellings(tmp_path, handler):
+    change = {"file": "src/app.py", "find": "def view(vehicle) -> dict:\n    return {",
+              "replace": f"def view(vehicle) -> dict:\n    try:\n        return _v(vehicle)\n    {handler}\n        return {{}}"
+                         "\n\n\ndef _v(vehicle) -> dict:\n    return {"}
+    assert violations(tmp_path, [change])["swallow"] == "block"
+
+
+def test_guard_blocks_suppress(tmp_path):
+    change = {"file": "src/app.py", "find": "def view(vehicle) -> dict:\n    return {",
+              "replace": "def view(vehicle) -> dict:\n    import contextlib\n    with contextlib.suppress(Exception):\n"
+                         "        return _v(vehicle)\n    return {}\n\n\ndef _v(vehicle) -> dict:\n    return {"}
+    assert violations(tmp_path, [change])["swallow"] == "block"
+
+
+def test_guard_blocks_an_assertion_that_no_longer_compares_a_value(tmp_path):
+    change = {"file": "tests/test_app.py", "find": 'assert card["service_in_km"] == -120', "replace": "assert card is not None"}
+    assert violations(tmp_path, [change])["tests"] == "block"
+
+
+def test_guard_blocks_a_skip_marker_however_it_is_imported(tmp_path):
+    change = {"file": "tests/test_app.py", "find": "def test_overdue_service_is_negative():",
+              "replace": "from pytest import mark\n\n\n@mark.skip\ndef test_overdue_service_is_negative():"}
+    assert violations(tmp_path, [change])["tests"] == "block"
+
+
+def test_guard_does_not_see_an_early_return_before_the_assertions(tmp_path):
+    """A known gap, kept as a test so the limit is stated honestly: line patterns cannot follow control flow.
+    Under the lane's gate such a patch is still judged by what the app answers on the vehicle."""
+    change = {"file": "tests/test_app.py", "find": "def test_overdue_service_is_negative():\n",
+              "replace": "def test_overdue_service_is_negative():\n    return\n"}
+    assert "tests" not in violations(tmp_path, [change])
+
+
+def test_cpp_guard_blocks_catching_every_standard_exception():
+    assert guard._SWALLOW.search("  } catch (const std::exception& e) {") and guard._SWALLOW.search("catch (...) {")
+    assert not guard._SWALLOW.search("  } catch (const lane::SignalError& e) {")
+    assert guard._SKIP.search("#if 0\n  CHECK(view.at(\"x\") == 1);\n#endif")
 
 
 def test_guard_accepts_the_reference_fix(tmp_path):
