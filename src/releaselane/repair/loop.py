@@ -36,6 +36,13 @@ def repair(case: workspace.Case, model, arm: str = "loop", on_attempt=None) -> d
                 break
             row.update(edits=reply.data["edits"], explanation=reply.data["explanation"], ms=reply.ms,
                        input_tokens=reply.input_tokens, output_tokens=reply.output_tokens, usd=reply.usd)
+            if any(row["edits"] == earlier["edits"] for earlier in attempts[:-1]):
+                # Same answer as before: the feedback did not move the model, and asking again would not either.
+                row.update(repeat=True, apply_errors=attempts[-2]["apply_errors"], patch=attempts[-2]["patch"],
+                           decision=attempts[-2]["decision"], reasons=attempts[-2].get("reasons", []))
+                if on_attempt:
+                    on_attempt(row)
+                break
             patch, row["apply_errors"] = editing.to_patch(case, row["edits"])
             row["patch"] = patch
             run = None

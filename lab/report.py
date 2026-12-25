@@ -111,8 +111,10 @@ def repairs() -> str:
                      for k in order])
             + "\n\n사례별 (변경 분석 포함):\n\n"
             + table(["사례", "1회 제안", "반복 후", "시도", "최종 판정", "모델 시간"], sorted(detail))
-            + f"\n\n토큰: 입력 {tokens_in:,} / 출력 {tokens_out:,}. 비용: ${usd:.2f}"
-            + (" (로컬 CPU 실행이라 API 비용 없음)." if usd == 0 else "."))
+            + f"\n\n토큰: 입력 {tokens_in:,} / 출력 {tokens_out:,}. "
+            + ("로컬 CPU에서 실행해 API 비용은 없고, 비용은 위의 시간입니다." if data.get("local")
+               else f"비용: ${usd:.2f} (백만 토큰당 입력 ${data['usd_per_million_tokens'][0]}, "
+                    f"출력 ${data['usd_per_million_tokens'][1]} 기준)."))
     return "\n\n".join(parts) or "모델 실험 기록이 아직 없습니다."
 
 

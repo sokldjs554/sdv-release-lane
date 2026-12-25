@@ -62,7 +62,7 @@ uv run python lab/release.py evidence/release-reliability.json --repeat 10
 ```
 
 ```bash
-uv run python lab/repair.py evidence/repair-<이름>.json --url <OpenAI 호환 주소> --model <모델> --key-env <키가 든 환경 변수>
+uv run python lab/repair.py evidence/repair-<이름>.json --url <OpenAI 호환 주소> --model <모델> --key-env <키가 든 환경 변수> --price <입력,출력 백만 토큰당 달러>
 ```
 
 ```bash

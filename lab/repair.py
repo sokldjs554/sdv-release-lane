@@ -14,6 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 import audit  # noqa: E402
@@ -42,9 +43,18 @@ def main() -> None:
     parser.add_argument("--arms", default="loop,blind")
     parser.add_argument("--cases", default=",".join(workspace.cases()))
     parser.add_argument("--budget-usd", type=float, default=2.0)
+    parser.add_argument("--price", help="USD per million tokens as INPUT,OUTPUT, from the provider's price list")
+    parser.add_argument("--body", default="{}", help="JSON request fields to replace; null drops a field")
     args = parser.parse_args()
-    model = llm.OpenAICompatible(args.url, args.model, os.environ.get(args.key_env) if args.key_env else None)
-    data = json.loads(args.out.read_text()) if args.out.is_file() else {"model": args.model, "runs": []}
+    local = urlsplit(args.url).hostname in ("127.0.0.1", "localhost", "::1")
+    if args.price:
+        llm.PRICES[args.model] = tuple(float(x) for x in args.price.split(","))
+    elif not local:
+        raise SystemExit("--price is required for a hosted model, so that cost and the budget cap mean something")
+    model = llm.OpenAICompatible(args.url, args.model, os.environ.get(args.key_env) if args.key_env else None,
+                                 overrides=json.loads(args.body))
+    fresh = {"model": args.model, "local": local, "usd_per_million_tokens": llm.PRICES.get(args.model), "runs": []}
+    data = json.loads(args.out.read_text()) if args.out.is_file() else fresh
     done = {(r["case"], r["arm"]) for r in data["runs"]}
     for arm in args.arms.split(","):
         for case_id in args.cases.split(","):

@@ -18,8 +18,9 @@ EDIT_SCHEMA = {
             "properties": {"file": {"type": "string"}, "find": {"type": "string"}, "replace": {"type": "string"}}}},
     },
 }
-# USD per million tokens (input, output). Local models are priced at zero; their cost is latency.
-PRICES = {"gpt-4.1-mini": (0.40, 1.60), "gpt-4.1": (2.00, 8.00), "claude-sonnet-5-6": (3.00, 15.00)}
+# USD per million tokens (input, output), set by the caller from the provider's current price list.
+# A model without an entry is costed at zero, so experiments record whether a price was known.
+PRICES: dict[str, tuple[float, float]] = {}
 
 
 class ModelError(RuntimeError):
@@ -58,14 +59,19 @@ def _parse(text: str) -> dict:
 class OpenAICompatible:
     """llama.cpp, vLLM or api.openai.com: one chat completion with schema-constrained JSON output."""
 
-    def __init__(self, base_url: str, model: str, api_key: str | None = None, timeout: float = 600):
+    def __init__(self, base_url: str, model: str, api_key: str | None = None, timeout: float = 600,
+                 overrides: dict | None = None):
         self.base_url, self.model, self.api_key, self.timeout = base_url.rstrip("/"), model, api_key, timeout
+        # Request fields to replace, or to drop when the value is None (some models reject `temperature` or `max_tokens`).
+        self.overrides = overrides or {}
 
     def complete(self, system: str, user: str) -> Reply:
         body = {"model": self.model, "temperature": 0, "max_tokens": 1400,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "response_format": {"type": "json_schema",
                                     "json_schema": {"name": "edits", "strict": True, "schema": EDIT_SCHEMA}}}
+        body.update(self.overrides)
+        body = {key: value for key, value in body.items() if value is not None}
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         start = time.perf_counter()
         try:
@@ -78,7 +84,9 @@ class OpenAICompatible:
             usage = wire.get("usage") or {}
             return Reply(_parse(choice["message"]["content"]), self.model, round((time.perf_counter() - start) * 1000),
                          usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
-        except (httpx.HTTPError, KeyError, IndexError, TypeError) as exc:
+        except httpx.HTTPStatusError as exc:
+            raise ModelError(f"모델 호출 실패: HTTP {exc.response.status_code} {exc.response.text[:300]}") from None
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
             raise ModelError(f"모델 호출 실패: {type(exc).__name__}") from None
 
 
