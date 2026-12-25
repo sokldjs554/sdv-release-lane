@@ -1,0 +1,51 @@
+name: pages
+
+# Publishes the recorded demo: the workbench UI plus the results of running every prepared patch here.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  RELEASELANE_CACHE: ${{ github.workspace }}/.cache/releaselane
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler-grpc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: .cache/releaselane
+          key: toolchain-${{ hashFiles('src/releaselane/toolchain.lock.json', 'sdk/cpp/**') }}
+      - run: uv sync --frozen
+      - run: uv run releaselane fetch
+      - name: Execute every prepared patch on all 15 version combinations
+        run: uv run releaselane snapshot web/data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  deploy:
+    needs: record
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,104 @@
+"""Integration: real builds, real Databroker processes, real gRPC."""
+
+import json
+
+import pytest
+
+from releaselane import catalog, pipeline, workspace
+from releaselane.matrix import runner
+
+CANDIDATES = json.loads((workspace.ROOT / "corpus/candidates.json").read_text())["candidates"]
+
+
+def verify(case_id, candidate=None, environments=None):
+    patch = catalog.patches(case_id)[f"{case_id}/{candidate}"]["patch"] if candidate else ""
+    return pipeline.verify(workspace.case(case_id), patch, environments)
+
+
+def cell(run, artifact, env):
+    return next(c for c in run["cells"] if c["artifact"] == artifact and c["env"] == env)
+
+
+def test_unit_change_passes_build_and_unit_tests_but_not_the_lane():
+    run = verify("C07")
+    assert [s["status"] for s in run["candidate"]["stages"]] == ["pass", "pass", "pass"]
+    assert {p: g["decision"] for p, g in run["gates"].items()} == {"build_unit": "approve", "static": "approve", "lane": "hold"}
+    failed = cell(run, "candidate", "vss6.0+kdb0.7.2")
+    assert failed["stage"] == "behaviour"
+    wrong = next(c for c in failed["checks"] if not c["ok"])
+    assert wrong["actual"] == pytest.approx(wrong["expected"] * 1000, rel=1e-3)
+
+
+def test_reference_fix_is_approved_and_breaks_the_old_vehicle():
+    run = verify("C07", "reference")
+    assert run["gate"]["decision"] == "approve" and run["violations"] == []
+    assert cell(run, "candidate", "vss5.1+kdb0.6.1")["status"] == "fail"  # why the bridge case exists
+
+
+def test_bridge_case_requires_both_vehicles():
+    assert verify("C12", "new-contract-only")["gate"]["decision"] == "hold"
+    assert verify("C12", "reference")["gate"]["decision"] == "approve"
+
+
+def test_cpp_removed_signal_fails_at_compile_time():
+    run = verify("C02")
+    build = run["candidate"]["stages"][0]
+    assert build["status"] == "fail" and "Left" in build["log"]
+    assert cell(run, "candidate", "vss4.0+kdb0.7.2")["status"] == "blocked"
+
+
+def test_removed_broker_api_is_reported_by_name():
+    run = verify("C11")
+    failed = cell(run, "candidate", "vss4.0+kdb0.7.2")
+    assert failed["error"]["kind"] == "api_unavailable"
+    assert cell(run, "baseline", "vss4.0+kdb0.4.4")["status"] == "pass"
+
+
+def test_control_case_needs_no_change():
+    run = verify("C10")
+    assert all(g["decision"] == "approve" for g in run["gates"].values())
+
+
+def test_results_change_with_the_selected_vehicle():
+    run = verify("C07", "reference", [runner.Environment.parse("vss6.1+kdb0.7.2"), runner.Environment.parse("vss6.0+kdb0.4.4")])
+    assert cell(run, "candidate", "vss6.1+kdb0.7.2")["status"] == "pass"
+    assert cell(run, "candidate", "vss6.0+kdb0.4.4")["status"] == "pass"
+    assert cell(run, "baseline", "vss6.1+kdb0.7.2")["status"] == "fail"
+
+
+def test_same_input_gives_the_same_artifact_and_evidence():
+    first, second = verify("C09", "reference"), verify("C09", "reference")
+    assert first["candidate"]["digest"] == second["candidate"]["digest"]
+    assert first["evidence_sha256"] == second["evidence_sha256"]
+    assert first["evidence_sha256"] != verify("C09", "keeps-direction")["evidence_sha256"]
+
+
+def test_malformed_patch_is_a_result_not_a_crash():
+    run = pipeline.verify(workspace.case("C07"), "this is not a diff")
+    assert run["gate"]["decision"] == "hold" and run["violations"][0]["rule"] == "apply"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("case_id", sorted(CANDIDATES))
+def test_corpus_invariants(case_id):
+    """Every reference fix is releasable; leaving the app unchanged is not, except in the control case."""
+    assert verify(case_id, "reference")["gate"]["decision"] == "approve"
+    if case_id != "C10":
+        assert verify(case_id, "unchanged")["gate"]["decision"] == "hold"
+
+
+def test_fetch_prepares_everything_a_read_only_install_needs(tmp_path, monkeypatch, capsys):
+    """The container image runs with a read-only cache, so `fetch` must leave nothing to build later."""
+    from releaselane import cli, toolchain
+    from releaselane.matrix import build
+
+    assert cli.main(["fetch"]) == 0
+    cache = toolchain.cache_dir()
+    before = sorted(p.relative_to(cache).as_posix() for p in cache.rglob("*") if p.is_file())
+    for case_id in ("C02", "C07"):
+        verify(case_id, "reference")
+    for version in toolchain.CONTRACTS:
+        build.model_header(version)
+        toolchain.broker_model(version)
+    after = sorted(p.relative_to(cache).as_posix() for p in cache.rglob("*") if p.is_file())
+    assert before == after

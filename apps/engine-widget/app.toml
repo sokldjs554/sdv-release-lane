@@ -1,0 +1,15 @@
+name = "engine-widget"
+title = "엔진 정보"
+language = "cpp"
+sources = ["src/view.hpp", "src/view.cpp", "src/main.cpp"]
+tests = ["tests/test_view.cpp"]
+
+[view.engine_rpm]
+truth = "engine_rpm"
+tolerance = 0.51
+meaning = "엔진 회전수(rpm)"
+
+[view.coolant_c]
+truth = "coolant_c"
+tolerance = 0.51
+meaning = "냉각수 온도(섭씨)"

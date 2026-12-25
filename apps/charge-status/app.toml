@@ -1,0 +1,20 @@
+name = "charge-status"
+title = "충전 상태"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.soc_pct]
+truth = "soc_pct"
+tolerance = 0.06
+meaning = "배터리 충전율(%)"
+
+[view.cable_connected]
+truth = "cable_connected"
+tolerance = 0
+meaning = "충전 케이블 연결 여부. 어느 충전구든 연결되면 true"
+
+[view.minutes_to_full]
+truth = "charge_min"
+tolerance = 0.51
+meaning = "충전 완료까지 남은 시간(분), 정수"

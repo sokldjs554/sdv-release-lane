@@ -1,0 +1,30 @@
+{
+  "manifestVersion": "v3",
+  "name": "seat-profile",
+  "interfaces": [
+    {
+      "type": "vehicle-signal-interface",
+      "config": {
+        "src": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v4.0/vss_rel_4.0.json",
+        "datapoints": {
+          "required": [
+            {
+              "path": "Vehicle.Cabin.Seat.Row1.DriverSide.Position",
+              "access": "read"
+            },
+            {
+              "path": "Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied",
+              "access": "read"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "databroker-client",
+      "config": {
+        "api": "kuksa-client"
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+ "runtime": "process",
+ "repeat": 10,
+ "trials": [
+  {
+   "id": "t_healthy",
+   "title": "정상 수정안 배포",
+   "expect": "운영 중, 상태 점검 통과",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "배포 중앙값 224 ms",
+   "failures": []
+  },
+  {
+   "id": "t_replay",
+   "title": "같은 요청 키로 5번 연속 요청",
+   "expect": "배포 1번, 나머지 4번은 처음 결과 반환",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_concurrent_same_key",
+   "title": "같은 요청 키로 8개 동시 요청",
+   "expect": "배포 1번",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_concurrent_distinct",
+   "title": "서로 다른 요청 6개 동시 도착",
+   "expect": "하나씩 처리, 앱 프로세스 1개, 마지막 릴리스 정상",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_lane_refuses_bad",
+   "title": "기존 차량에서 틀리는 수정안을 ReleaseLane 판정으로 배포 요청",
+   "expect": "보류라 거부, 기존 릴리스 유지",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_bad_release",
+   "title": "같은 수정안을 빌드+단위 테스트 판정으로 배포",
+   "expect": "시험 차량 점검 실패 후 이전 릴리스로 자동 복구",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "배포 중앙값 179 ms · 복구 중앙값 172 ms",
+   "failures": []
+  },
+  {
+   "id": "t_dead_on_start",
+   "title": "기동 직후 종료하는 앱 배포",
+   "expect": "응답 없음 감지 후 이전 릴리스로 자동 복구",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "복구 중앙값 156 ms",
+   "failures": []
+  },
+  {
+   "id": "t_crash_before_start",
+   "title": "새 앱 기동 전에 배포 프로세스 강제 종료",
+   "expect": "재시작 시 중단으로 기록, 이전 릴리스 정상",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_crash_after_start",
+   "title": "새 앱 기동 후 점검 전에 강제 종료",
+   "expect": "재시작 시 새 앱 제거, 이전 릴리스 정상",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_tampered_artifact",
+   "title": "검증 뒤 저장된 산출물 변조",
+   "expect": "해시 불일치로 기동하지 않고 이전 릴리스 유지",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_wrong_bench",
+   "title": "새 계약에서만 검증된 수정안을 기존 계약 차량에 배포 요청",
+   "expect": "거부",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_stale_approval",
+   "title": "다른 증거 지문으로 승인, 승인 없이 배포",
+   "expect": "둘 다 거부",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  },
+  {
+   "id": "t_ledger_tamper",
+   "title": "원장 한 줄을 직접 수정",
+   "expect": "해시 사슬 검사가 실패로 바뀜",
+   "runs": 10,
+   "passed": 10,
+   "ok": true,
+   "note": "",
+   "failures": []
+  }
+ ],
+ "finished_at": "2026-12-25T12:10:50+00:00",
+ "note": "시험마다 새 상태 폴더와 새 가상 차량에서 시작했습니다. 한 대의 컴퓨터, 프로세스 한 벌에서의 결과입니다."
+}

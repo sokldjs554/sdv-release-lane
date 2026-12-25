@@ -1,0 +1,19 @@
+# docker compose up --build   →  http://localhost:8000
+services:
+  workbench:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      # public: 저장소에 있는 수정안만 실행 / local: 직접 고친 코드도 실행 (자기 컴퓨터에서만 쓰세요)
+      RELEASELANE_MODE: ${RELEASELANE_MODE:-local}
+      RELEASELANE_LLM_URL: ${RELEASELANE_LLM_URL:-}
+      RELEASELANE_LLM_MODEL: ${RELEASELANE_LLM_MODEL:-}
+      RELEASELANE_LLM_KEY: ${RELEASELANE_LLM_KEY:-}
+    volumes: ["state:/data"]
+    read_only: true
+    tmpfs: ["/tmp:exec,size=512m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+volumes:
+  state:

@@ -1,0 +1,14 @@
+# Render blueprint for the public demo. Public mode: the server only executes source that is in this repository.
+services:
+  - type: web
+    name: sdv-release-lane
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: RELEASELANE_MODE
+        value: public
+      - key: RELEASELANE_BENCHES
+        value: "3"
+      - key: RELEASELANE_STATE
+        value: /tmp/releaselane

@@ -1,0 +1,15 @@
+name = "cabin-climate"
+title = "실내 온도"
+language = "cpp"
+sources = ["src/view.hpp", "src/view.cpp", "src/main.cpp"]
+tests = ["tests/test_view.cpp"]
+
+[view.driver_temp_c]
+truth = "cabin_temp_c"
+tolerance = 0.051
+meaning = "운전석 실내 온도(섭씨). 차량이 주는 해상도를 유지한다"
+
+[view.fan_pct]
+truth = "fan_pct"
+tolerance = 0
+meaning = "송풍 세기(%)"

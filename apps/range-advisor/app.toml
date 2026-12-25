@@ -1,0 +1,15 @@
+name = "range-advisor"
+title = "주행 가능 거리"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.fuel_pct]
+truth = "fuel_pct"
+tolerance = 0.51
+meaning = "연료 잔량, 탱크 용량 대비 %"
+
+[view.range_km]
+truth = "range_km"
+tolerance = 0.51
+meaning = "주행 가능 거리(km), 정수"

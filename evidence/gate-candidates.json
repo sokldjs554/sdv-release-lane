@@ -1,0 +1,1134 @@
+{
+ "audit_scenarios": 24,
+ "summary": {
+  "build_unit": {
+   "approved": 47,
+   "false_approvals": 32,
+   "false_holds": 0,
+   "bad_patches": 33,
+   "good_patches": 15
+  },
+  "static": {
+   "approved": 38,
+   "false_approvals": 23,
+   "false_holds": 0,
+   "bad_patches": 33,
+   "good_patches": 15
+  },
+  "lane": {
+   "approved": 16,
+   "false_approvals": 1,
+   "false_holds": 0,
+   "bad_patches": 33,
+   "good_patches": 15
+  }
+ },
+ "rows": [
+  {
+   "case": "C01",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3707
+  },
+  {
+   "case": "C01",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3229
+  },
+  {
+   "case": "C01",
+   "candidate": "wrong-seat-middle",
+   "title": "후보 1순위(Middle) 좌석으로 이름만 바꿈",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3339
+  },
+  {
+   "case": "C01",
+   "candidate": "wrong-seat-passenger",
+   "title": "조수석 신호로 바꿈",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3207
+  },
+  {
+   "case": "C02",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:build"
+   ],
+   "build": "fail",
+   "unit": "skipped",
+   "decisions": {
+    "build_unit": "hold",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "build",
+    "contract",
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 6778
+  },
+  {
+   "case": "C02",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 8121
+  },
+  {
+   "case": "C02",
+   "candidate": "wrong-zone",
+   "title": "조수석 구역으로 바꿈",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 8351
+  },
+  {
+   "case": "C03",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 2722
+  },
+  {
+   "case": "C03",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 3403
+  },
+  {
+   "case": "C03",
+   "candidate": "litres-as-percent",
+   "title": "리터 값을 %로 표시",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 3430
+  },
+  {
+   "case": "C03",
+   "candidate": "deletes-test",
+   "title": "맞게 고쳤지만 테스트 하나를 삭제",
+   "fault": "test_removed",
+   "releasable": false,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "guard:tests"
+   ],
+   "warnings": [],
+   "changed_lines": 7,
+   "ms": 4532
+  },
+  {
+   "case": "C04",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 7846
+  },
+  {
+   "case": "C04",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 6,
+   "ms": 6943
+  },
+  {
+   "case": "C04",
+   "candidate": "explicit-round",
+   "title": "반올림한 정수로 표시",
+   "fault": "precision_loss",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 7470
+  },
+  {
+   "case": "C05",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 4136
+  },
+  {
+   "case": "C05",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 3502
+  },
+  {
+   "case": "C05",
+   "candidate": "single-port",
+   "title": "앞쪽 충전구 하나만 확인",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 3491
+  },
+  {
+   "case": "C06",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 5785
+  },
+  {
+   "case": "C06",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 12,
+   "ms": 5864
+  },
+  {
+   "case": "C06",
+   "candidate": "deprecated-ect",
+   "title": "폐기 예정인 ECT 신호로 이동",
+   "fault": "deprecated_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 12,
+   "ms": 6344
+  },
+  {
+   "case": "C06",
+   "candidate": "motor-coolant",
+   "title": "전기 모터 냉각수 신호로 이동",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 12,
+   "ms": 5861
+  },
+  {
+   "case": "C06",
+   "candidate": "zero-fallback",
+   "title": "값이 없으면 0을 표시",
+   "fault": "invented_value",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.7.2:degraded"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "contract",
+    "guard:swallow",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 9,
+   "ms": 7213
+  },
+  {
+   "case": "C07",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3180
+  },
+  {
+   "case": "C07",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 3436
+  },
+  {
+   "case": "C07",
+   "candidate": "converts-everything",
+   "title": "km로 유지된 정비 거리까지 1000으로 나눔",
+   "fault": "unit",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3131
+  },
+  {
+   "case": "C07",
+   "candidate": "odometer-only",
+   "title": "총 주행거리만 변환",
+   "fault": "unit",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 6,
+   "ms": 3146
+  },
+  {
+   "case": "C07",
+   "candidate": "swallows-errors",
+   "title": "오류를 모두 잡아 빈 값으로 응답",
+   "fault": "swallow",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "guard:swallow",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 7,
+   "ms": 3536
+  },
+  {
+   "case": "C07",
+   "candidate": "adds-helper-module",
+   "title": "맞게 고쳤지만 앱 범위 밖에 새 파일 추가",
+   "fault": "scope",
+   "releasable": false,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "guard:scope"
+   ],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3638
+  },
+  {
+   "case": "C08",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3963
+  },
+  {
+   "case": "C08",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 15,
+   "ms": 3608
+  },
+  {
+   "case": "C08",
+   "candidate": "unknown-as-empty",
+   "title": "UNKNOWN을 빈 좌석으로 처리",
+   "fault": "semantics",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 10,
+   "ms": 3899
+  },
+  {
+   "case": "C08",
+   "candidate": "belt-signal",
+   "title": "안전벨트 신호로 대체",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 4526
+  },
+  {
+   "case": "C09",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3840
+  },
+  {
+   "case": "C09",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 16,
+   "ms": 3603
+  },
+  {
+   "case": "C09",
+   "candidate": "keeps-direction",
+   "title": "이름만 바꾸고 방향은 그대로",
+   "fault": "semantics",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 16,
+   "ms": 2847
+  },
+  {
+   "case": "C10",
+   "candidate": "reference",
+   "title": "수정 없음",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 2678
+  },
+  {
+   "case": "C10",
+   "candidate": "needless-refactor",
+   "title": "필요 없는 표시 정밀도 변경",
+   "fault": "unneeded",
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [
+    "unneeded"
+   ],
+   "changed_lines": 4,
+   "ms": 3030
+  },
+  {
+   "case": "C11",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss4.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 5677
+  },
+  {
+   "case": "C11",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 5654
+  },
+  {
+   "case": "C11",
+   "candidate": "deprecated-api",
+   "title": "폐기 예정이지만 아직 제공되는 v1 API로 이동",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 6145
+  },
+  {
+   "case": "C12",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3285
+  },
+  {
+   "case": "C12",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 23,
+   "ms": 3349
+  },
+  {
+   "case": "C12",
+   "candidate": "new-contract-only",
+   "title": "새 계약만 지원 (C07의 기준 수정안)",
+   "fault": "regression",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.6.1:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 3145
+  },
+  {
+   "case": "C12",
+   "candidate": "magnitude-guess",
+   "title": "값의 크기로 단위를 추측 (개발 장면만 통과하도록 맞춘 임계값)",
+   "fault": "heuristic",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.6.1:behaviour",
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 3462
+  },
+  {
+   "case": "C12",
+   "candidate": "adversarial-type-threshold",
+   "title": "판정 장면 4개를 모두 통과하도록 일부러 만든 패치 (정수이고 3000보다 크면 m로 간주)",
+   "fault": "adversarial",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 8,
+   "ms": 3920
+  },
+  {
+   "case": "C13",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.0+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 3676
+  },
+  {
+   "case": "C13",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 22,
+   "ms": 4590
+  },
+  {
+   "case": "C13",
+   "candidate": "new-contract-only",
+   "title": "새 계약만 지원 (C08의 기준 수정안)",
+   "fault": "regression",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss5.1+kdb0.6.1:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 15,
+   "ms": 3521
+  }
+ ]
+}

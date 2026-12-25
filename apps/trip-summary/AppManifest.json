@@ -1,0 +1,34 @@
+{
+  "manifestVersion": "v3",
+  "name": "trip-summary",
+  "interfaces": [
+    {
+      "type": "vehicle-signal-interface",
+      "config": {
+        "src": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v5.1/vss.json",
+        "datapoints": {
+          "required": [
+            {
+              "path": "Vehicle.TraveledDistance",
+              "access": "read"
+            },
+            {
+              "path": "Vehicle.TripMeterReading",
+              "access": "read"
+            },
+            {
+              "path": "Vehicle.Service.DistanceToService",
+              "access": "read"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "databroker-client",
+      "config": {
+        "api": "kuksa-client"
+      }
+    }
+  ]
+}

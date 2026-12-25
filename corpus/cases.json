@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {"id": "C01", "app": "seat-profile", "overlay": "seat-profile-3.1.1", "from": "3.1.1", "to": "4.0", "title": "좌석 번호가 운전석 기준 이름으로 변경", "trap": "신호 이름 변경"},
+    {"id": "C02", "app": "cabin-climate", "overlay": "cabin-climate-3.1.1", "from": "3.1.1", "to": "4.0", "title": "공조 구역 Left가 Driver로 변경", "trap": "C++ 컴파일 실패"},
+    {"id": "C03", "app": "range-advisor", "from": "3.1.1", "to": "4.0", "title": "연료 잔량이 비율과 리터 두 신호로 분리", "trap": "후보가 둘"},
+    {"id": "C04", "app": "cabin-climate", "from": "4.0", "to": "5.1", "title": "실내 온도가 int8에서 float로 변경", "trap": "컴파일·단위 테스트 통과, 소수부 손실"},
+    {"id": "C05", "app": "charge-status", "from": "4.0", "to": "5.1", "title": "충전구별 신호로 구조 변경", "trap": "특정 충전구만 읽는 오답"},
+    {"id": "C06", "app": "engine-widget", "from": "4.0", "to": "5.1", "title": "OBD 분기 폐기로 값 공급 중단", "trap": "컴파일·단위 테스트 통과, 값 없음"},
+    {"id": "C07", "app": "trip-summary", "from": "5.1", "to": "6.0", "title": "주행거리 단위가 km에서 m로 변경", "trap": "값이 1000배, 정비 거리는 km 유지"},
+    {"id": "C08", "app": "seat-profile", "from": "5.1", "to": "6.0", "title": "착석 여부가 불리언에서 상태 문자열로 변경", "trap": "UNKNOWN 상태"},
+    {"id": "C09", "app": "mirror-memory", "from": "5.1", "to": "6.0", "title": "미러 Pan이 방향이 반대인 Yaw로 대체", "trap": "부호 반전"},
+    {"id": "C10", "app": "speed-view", "from": "5.1", "to": "6.0", "title": "사용 신호에 변경 없음", "trap": "대조군: 수정하지 않아야 함"},
+    {"id": "C11", "app": "speed-hud", "from": "4.0", "to": "4.0", "broker_from": "0.4.4", "broker_to": "0.7.2", "title": "브로커가 sdv.databroker.v1 API를 제거", "trap": "컴파일·단위 테스트 통과, 서비스 버전 불일치"},
+    {"id": "C12", "app": "trip-summary", "from": "5.1", "to": "6.0", "bridge": true, "title": "주행거리 단위 변경, 두 계약을 동시에 지원", "trap": "이전 차량에서의 회귀"},
+    {"id": "C13", "app": "seat-profile", "from": "5.1", "to": "6.0", "bridge": true, "title": "착석 상태 변경, 두 계약을 동시에 지원", "trap": "이전 차량에서의 회귀"}
+  ]
+}

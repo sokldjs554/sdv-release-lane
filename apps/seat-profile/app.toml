@@ -1,0 +1,15 @@
+name = "seat-profile"
+title = "좌석 프로필"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.position_mm]
+truth = "seat_mm"
+tolerance = 0
+meaning = "운전석 전후 위치(mm)"
+
+[view.driver_present]
+truth = "seat_occupied"
+tolerance = 0
+meaning = "운전석 착석 여부(true/false). 차량이 알 수 없다고 하면 null"

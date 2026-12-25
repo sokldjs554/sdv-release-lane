@@ -1,0 +1,20 @@
+name = "trip-summary"
+title = "주행 요약"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.odometer_km]
+truth = "odometer_km"
+tolerance = 0.06
+meaning = "총 주행거리(km), 소수 첫째 자리"
+
+[view.trip_km]
+truth = "trip_km"
+tolerance = 0.06
+meaning = "구간 주행거리(km), 소수 첫째 자리"
+
+[view.service_in_km]
+truth = "service_in_km"
+tolerance = 0.51
+meaning = "정비까지 남은 거리(km), 정수. 음수면 정비 시기가 지남"

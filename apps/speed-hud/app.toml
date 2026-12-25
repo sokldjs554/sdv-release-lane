@@ -1,0 +1,10 @@
+name = "speed-hud"
+title = "속도 HUD"
+language = "cpp"
+sources = ["src/view.hpp", "src/view.cpp", "src/main.cpp"]
+tests = ["tests/test_view.cpp"]
+
+[view.speed_kmh]
+truth = "speed_kmh"
+tolerance = 0.051
+meaning = "차량 속도(km/h)"

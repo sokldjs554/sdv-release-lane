@@ -1,0 +1,10 @@
+name = "speed-view"
+title = "속도 표시"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.speed_kmh]
+truth = "speed_kmh"
+tolerance = 0.06
+meaning = "차량 속도(km/h), 소수 첫째 자리"

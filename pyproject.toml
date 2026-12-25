@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "releaselane"
+version = "0.1.0"
+description = "Executes vehicle apps against real VSS and KUKSA versions before they are released"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+dependencies = [
+  "kuksa-client==0.6.0",
+  "fastapi>=0.119,<1",
+  "uvicorn>=0.34,<1",
+  "httpx>=0.28,<1",
+  "pytest>=8,<10",
+]
+
+[project.scripts]
+releaselane = "releaselane.cli:main"
+
+[dependency-groups]
+dev = ["ruff>=0.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs the whole corpus"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "sdk/python", "lab"]
+extend-exclude = ["apps", "corpus"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "S603", "S607", "S310", "S311", "S608", "E501", "E701", "E702"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Body", "fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]

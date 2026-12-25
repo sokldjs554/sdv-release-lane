@@ -1,0 +1,14 @@
+{
+  "vss": {
+    "3.1.1": {"url": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v3.1.1/vss_rel_3.1.1.json", "sha256": "eaf21f23ec1461660a55202ea64a49eba1a9dc082f188b22788d6b526e9a09f5"},
+    "4.0": {"url": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v4.0/vss_rel_4.0.json", "sha256": "925d9e1b5bd187694b3e03051a50777fdd5b46a5a5c4f48fd49ca270a07cdc50"},
+    "5.1": {"url": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v5.1/vss.json", "sha256": "00d17553fef91fa3603d79dd32ad6197e869d8a681292b0cbce47babf504acde"},
+    "6.0": {"url": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.0/vss.json", "sha256": "b77785180dbe7fc674e4965ab9c1c58dcc97433867cf4abf4e3f78c013550e78"},
+    "6.1": {"url": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.1/vss.json", "sha256": "bef9ad501b38edd60e7b903cb39ba5b8f0864a984595b3e901d6efa3f06bdb70"}
+  },
+  "broker": {
+    "0.4.4": {"url": "https://github.com/eclipse-kuksa/kuksa-databroker/releases/download/0.4.4/databroker-amd64.tar.gz", "sha256": "c82c1ef246c5c9159923e8b89892a4b3c226a7749a8b2d5cba9666d55eb563eb", "apis": ["sdv.databroker.v1", "kuksa.val.v1"]},
+    "0.6.1": {"url": "https://github.com/eclipse-kuksa/kuksa-databroker/releases/download/0.6.1/databroker-amd64-0.6.1.tar.gz", "sha256": "6dc0f2af1b6db0b4d9f288b583495873d9399666211a7f57518978a9f0efcba8", "apis": ["kuksa.val.v1", "kuksa.val.v2"]},
+    "0.7.2": {"url": "https://github.com/eclipse-kuksa/kuksa-databroker/releases/download/0.7.2/databroker-amd64-0.7.2.tar.gz", "sha256": "cc4332ca59f9e61b4edd80cfe4b87a0eeb882519a0fc8e5b2e215b7e9c60139e", "apis": ["kuksa.val.v1", "kuksa.val.v2"]}
+  }
+}

@@ -1,0 +1,116 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASELANE_CACHE: ${{ github.workspace }}/.cache/releaselane
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilers and gRPC
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler-grpc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Pinned VSS and Databroker inputs
+        uses: actions/cache@v4
+        with:
+          path: .cache/releaselane
+          key: toolchain-${{ hashFiles('src/releaselane/toolchain.lock.json', 'sdk/cpp/**') }}
+      - run: uv sync --frozen --group dev
+      - run: uv run ruff check src sdk/python lab tests
+      - run: node --check web/app.js
+      - name: Download inputs and verify their SHA-256
+        run: uv run releaselane fetch
+      - name: Unit and integration tests (real Databroker processes)
+        run: uv run pytest -q
+      - name: Docker runtime for releases
+        run: |
+          docker build -q -t releaselane-runtime:1 -f docker/runtime.Dockerfile docker
+          uv run python lab/release.py /tmp/release-docker.json --runtime docker --repeat 1 --only t_healthy,t_bad_release,t_crash_after_start
+          uv run python -c "import json,sys; t=json.load(open('/tmp/release-docker.json'))['trials']; sys.exit(not all(x['ok'] for x in t))"
+
+  experiments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler-grpc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: .cache/releaselane
+          key: toolchain-${{ hashFiles('src/releaselane/toolchain.lock.json', 'sdk/cpp/**') }}
+      - run: uv sync --frozen
+      - run: uv run releaselane fetch
+      - name: Re-run the experiments that need no model
+        run: |
+          mkdir -p rerun
+          uv run python lab/candidates.py rerun/gate-candidates.json
+          uv run python lab/ranking.py rerun/successor-ranking.json
+          uv run python lab/release.py rerun/release-reliability.json --repeat 3
+      - name: Compare with the committed evidence
+        run: uv run python lab/check_evidence.py rerun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experiment-rerun
+          path: rerun
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: releaselane:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the image and drive it through a browser
+        run: |
+          docker run -d --name lane -p 8000:8000 -e RELEASELANE_MODE=public --read-only --tmpfs /tmp:exec --cap-drop ALL releaselane:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/healthz && break; sleep 1; done
+          npm install --no-save playwright@1.56
+          npx playwright install --with-deps chromium
+          node tests/e2e/workbench.cjs http://127.0.0.1:8000 /tmp/shots
+          docker logs lane | tail -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workbench-screenshots
+          path: /tmp/shots
+      - name: Publish image
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker tag releaselane:ci "$image:${GITHUB_SHA::12}"
+          docker tag releaselane:ci "$image:latest"
+          docker push "$image:${GITHUB_SHA::12}"
+          docker push "$image:latest"
+          docker inspect --format '{{index .RepoDigests 0}}' "$image:latest" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,15 @@
+name = "mirror-memory"
+title = "미러 메모리"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.mirror_left_pct]
+truth = "mirror_left_pct"
+tolerance = 0
+meaning = "운전석 미러의 좌우 위치(%). 100이 가장 왼쪽, -100이 가장 오른쪽"
+
+[view.mirror_up_pct]
+truth = "mirror_up_pct"
+tolerance = 0
+meaning = "운전석 미러의 상하 위치(%). 100이 가장 위쪽"

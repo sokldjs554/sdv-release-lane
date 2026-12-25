@@ -1,0 +1,88 @@
+{
+ "total": 10,
+ "top1": 8,
+ "top3": 10,
+ "rows": [
+  {
+   "case": "C01",
+   "path": "Vehicle.Cabin.Seat.Row1.Pos1.Position",
+   "expected": "Vehicle.Cabin.Seat.Row1.DriverSide.Position",
+   "first": "Vehicle.Cabin.Seat.Row1.Middle.Position",
+   "rank": 2,
+   "offered": 4
+  },
+  {
+   "case": "C01",
+   "path": "Vehicle.Cabin.Seat.Row1.Pos1.IsOccupied",
+   "expected": "Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied",
+   "first": "Vehicle.Cabin.Seat.Row1.Middle.IsOccupied",
+   "rank": 2,
+   "offered": 4
+  },
+  {
+   "case": "C02",
+   "path": "Vehicle.Cabin.HVAC.Station.Row1.Left.Temperature",
+   "expected": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+   "first": "Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature",
+   "rank": 1,
+   "offered": 4
+  },
+  {
+   "case": "C02",
+   "path": "Vehicle.Cabin.HVAC.Station.Row1.Left.FanSpeed",
+   "expected": "Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed",
+   "first": "Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed",
+   "rank": 1,
+   "offered": 4
+  },
+  {
+   "case": "C03",
+   "path": "Vehicle.Powertrain.FuelSystem.Level",
+   "expected": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+   "first": "Vehicle.Powertrain.FuelSystem.RelativeLevel",
+   "rank": 1,
+   "offered": 3
+  },
+  {
+   "case": "C05",
+   "path": "Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected",
+   "expected": "Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected",
+   "first": "Vehicle.Powertrain.TractionBattery.Charging.ChargingPort.AnyPosition.IsChargingCableConnected",
+   "rank": 1,
+   "offered": 4
+  },
+  {
+   "case": "C06",
+   "path": "Vehicle.OBD.EngineSpeed",
+   "expected": "Vehicle.Powertrain.CombustionEngine.Speed",
+   "first": "Vehicle.Powertrain.CombustionEngine.Speed",
+   "rank": 1,
+   "offered": 1
+  },
+  {
+   "case": "C06",
+   "path": "Vehicle.OBD.CoolantTemperature",
+   "expected": "Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature",
+   "first": "Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature",
+   "rank": 1,
+   "offered": 2
+  },
+  {
+   "case": "C08",
+   "path": "Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied",
+   "expected": "Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus",
+   "first": "Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus",
+   "rank": 1,
+   "offered": 4
+  },
+  {
+   "case": "C09",
+   "path": "Vehicle.Body.Mirrors.DriverSide.Pan",
+   "expected": "Vehicle.Body.Mirrors.DriverSide.Yaw",
+   "first": "Vehicle.Body.Mirrors.DriverSide.Yaw",
+   "rank": 1,
+   "offered": 4
+  }
+ ],
+ "note": "정답은 사람이 쓴 기준 수정안에서 가져왔습니다. 표본 10건이고 추정 규칙을 만들 때 본 사례라 정확도 주장으로 쓸 수 없습니다."
+}

@@ -1,0 +1,34 @@
+{
+  "manifestVersion": "v3",
+  "name": "charge-status",
+  "interfaces": [
+    {
+      "type": "vehicle-signal-interface",
+      "config": {
+        "src": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v4.0/vss_rel_4.0.json",
+        "datapoints": {
+          "required": [
+            {
+              "path": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current",
+              "access": "read"
+            },
+            {
+              "path": "Vehicle.Powertrain.TractionBattery.Charging.IsChargingCableConnected",
+              "access": "read"
+            },
+            {
+              "path": "Vehicle.Powertrain.TractionBattery.Charging.TimeToComplete",
+              "access": "read"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "databroker-client",
+      "config": {
+        "api": "kuksa-client"
+      }
+    }
+  ]
+}

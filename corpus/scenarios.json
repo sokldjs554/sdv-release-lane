@@ -1,0 +1,11 @@
+{
+  "_note": "develop: 수정 루프에 실패 내용이 전달되는 장면. holdout: 최종 판정에만 쓰며 LLM 입력에 들어가지 않는 장면.",
+  "develop": [
+    {"id": "city", "odometer_km": 18250.4, "trip_km": 36.7, "service_in_km": 1480, "seat_mm": 420, "seat_occupied": true, "cabin_temp_c": 21.6, "fan_pct": 40, "engine_rpm": 2150, "coolant_c": 88, "soc_pct": 63.5, "cable_connected": false, "charge_min": 0, "fuel_pct": 62, "range_km": 431, "mirror_left_pct": 30, "mirror_up_pct": -10, "speed_kmh": 47.3},
+    {"id": "charging", "odometer_km": 902.3, "trip_km": 0.0, "service_in_km": 14098, "seat_mm": 260, "seat_occupied": false, "cabin_temp_c": 18.3, "fan_pct": 0, "engine_rpm": 0, "coolant_c": 24, "soc_pct": 41.2, "cable_connected": true, "charge_min": 45, "fuel_pct": 8, "range_km": 57, "mirror_left_pct": 0, "mirror_up_pct": 0, "speed_kmh": 0.0}
+  ],
+  "holdout": [
+    {"id": "winter", "odometer_km": 74210.9, "trip_km": 512.6, "service_in_km": -310, "seat_mm": 0, "seat_occupied": true, "cabin_temp_c": -6.7, "fan_pct": 100, "engine_rpm": 3890, "coolant_c": -12, "soc_pct": 9.8, "cable_connected": false, "charge_min": 0, "fuel_pct": 100, "range_km": 702, "mirror_left_pct": -45, "mirror_up_pct": 60, "speed_kmh": 118.6},
+    {"id": "sensor-unknown", "odometer_km": 5.1, "trip_km": 5.1, "service_in_km": 14995, "seat_mm": 515, "seat_occupied": null, "cabin_temp_c": 33.4, "fan_pct": 75, "engine_rpm": 795, "coolant_c": 61, "soc_pct": 100.0, "cable_connected": true, "charge_min": 7, "fuel_pct": 33, "range_km": 5, "mirror_left_pct": 100, "mirror_up_pct": -100, "speed_kmh": 6.2}
+  ]
+}
