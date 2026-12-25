@@ -102,3 +102,10 @@ def test_fetch_prepares_everything_a_read_only_install_needs(tmp_path, monkeypat
         toolchain.broker_model(version)
     after = sorted(p.relative_to(cache).as_posix() for p in cache.rglob("*") if p.is_file())
     assert before == after
+
+
+def test_a_run_names_the_commit_that_produced_it(monkeypatch):
+    monkeypatch.setenv("RELEASELANE_REVISION", "0123abc")
+    assert verify("C10")["host"]["revision"] == "0123abc"
+    monkeypatch.setenv("RELEASELANE_REVISION", "not a commit; rm -rf")
+    assert workspace.revision() != "not a commit; rm -rf"

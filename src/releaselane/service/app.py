@@ -184,7 +184,7 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
     @app.get("/api/meta")
     def meta():
         return {"version": __version__, "mode": settings.mode, "live": True, "runtime": lane.runtime.name,
-                "token_required": bool(settings.token), "started_at": started,
+                "token_required": bool(settings.token), "started_at": started, "revision": workspace.revision(),
                 "limits": {"environments": settings.max_environments, "free_editing": settings.local},
                 "model": {"available": model is not None, "name": getattr(model, "model", None)},
                 "policies": gate.LABELS, "apps": [{"name": n, "title": workspace.app(n).title,

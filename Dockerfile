@@ -27,6 +27,9 @@ RUN --mount=type=secret,id=ca_bundle \
     uv sync --frozen --no-dev && releaselane fetch \
     && useradd --uid 10001 --create-home lane && mkdir -p /data && chown lane /data && chmod -R a+rX /opt/releaselane
 
+# The commit the image was built from; every run recorded by this image carries it.
+ARG REVISION=unknown
+ENV RELEASELANE_REVISION=$REVISION
 USER lane
 EXPOSE 8000
 VOLUME /data

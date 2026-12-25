@@ -38,6 +38,7 @@ class Deployer:
         self.canary = canary or runner.scenarios("develop")[0]
         self.store.mkdir(parents=True, exist_ok=True)
         (self.store / "locks").mkdir(exist_ok=True)
+        self._images: dict[str, str] = {}
 
     # --- artifacts -------------------------------------------------------------
 
@@ -154,6 +155,7 @@ class Deployer:
         language = workspace.app(run["case"]["app"]).language
         if self.runtime.name == "docker":
             image = self.runtime.image(bundle, release["artifact"], language)
+            self._images[bench] = image
             return self.runtime.start_app(bench, bundle, language, vehicle_port, image)
         return self.runtime.start_app(bench, bundle, language, vehicle_port)
 
@@ -254,15 +256,17 @@ class Deployer:
             health = {"ok": False, "reason": str(exc), "checks": []}
         _crash_point("verifying")
         ms = round((time.perf_counter() - start) * 1000)
+        # What actually ran: the runtime, and for containers the image built from the verified bundle.
+        ran = {"runtime": self.runtime.name, "image": self._images.pop(bench, None)}
         if health["ok"]:
-            self._set(release_id, "active", actor, health=health, ms=ms)
+            self._set(release_id, "active", actor, health=health, ms=ms, **ran)
             return self._release(bench, release["key"])
 
         log = self.runtime.log(bench, "app")[-1500:]
         restored = self._restore(bench, bench_row, vehicle_port, vehicle)
         state = "rolled_back" if restored["ok"] else "failed"
         self._set(release_id, state, actor, health=health, ms=ms, app_log=log, restored=restored,
-                  rollback_ms=round((time.perf_counter() - start) * 1000) - ms)
+                  rollback_ms=round((time.perf_counter() - start) * 1000) - ms, **ran)
         return self._release(bench, release["key"])
 
     def _restore(self, bench: str, bench_row: dict, vehicle_port: int, vehicle) -> dict:

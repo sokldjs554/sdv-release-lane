@@ -26,6 +26,7 @@ def test_deploy_is_idempotent_per_request_key(world):
     assert (first["state"], first["replayed"], again["replayed"], again["id"]) == ("active", False, True, first["id"])
     assert world.deployer.status(BENCH)["health"]["ok"]
     assert len(world.ledger.releases(BENCH)) == 1
+    assert first["detail"]["runtime"] == "process" and first["artifact"] == run["candidate"]["digest"]
 
 
 def test_unapproved_held_and_unverified_runs_are_refused(world):

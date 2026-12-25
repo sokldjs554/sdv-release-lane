@@ -182,3 +182,18 @@ def set_contract(root: Path, version: str) -> None:
     path = root / MANIFEST
     text = path.read_text()
     path.write_text(re.sub(r'"src": "[^"]*vehicle_signal_specification[^"]*"', f'"src": "{vss_url(version)}"', text))
+
+
+def revision() -> str:
+    """The commit this platform and its corpus were run from, so a recorded run names the code that produced it."""
+    pinned = os.environ.get("RELEASELANE_REVISION", "")
+    if re.fullmatch(r"[0-9a-f]{7,40}", pinned):
+        return pinned
+    try:
+        git = ["git", "-C", str(ROOT)]
+        head = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10, check=True)
+        dirty = subprocess.run([*git, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True,
+                               timeout=10, check=True).stdout.strip()
+        return head.stdout.strip() + ("+modified" if dirty else "")
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"

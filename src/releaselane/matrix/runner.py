@@ -234,7 +234,8 @@ def run(app: workspace.App, artifacts: list[builder.Artifact], environments: lis
         "scenarios": [s["id"] for s in scenarios], "ms": round((time.perf_counter() - start) * 1000),
         "inputs": {"vss": {e.vss: toolchain.LOCK["vss"][e.vss]["sha256"] for e in environments},
                    "broker": {e.broker: toolchain.LOCK["broker"][e.broker]["sha256"] for e in environments}},
-        "host": {"platform": platform.platform(), "python": platform.python_version(), "compiler": builder.compiler()},
+        "host": {"platform": platform.platform(), "python": platform.python_version(), "compiler": builder.compiler(),
+                 "revision": workspace.revision()},
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 

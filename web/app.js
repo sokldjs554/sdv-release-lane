@@ -91,7 +91,7 @@ function header() {
   const notice = document.getElementById("notice");
   notice.hidden = api.live;
   if (!api.live) notice.textContent = "이 페이지는 실행 서버 없이 열렸습니다. 보이는 결과는 모두 저장된 실행 기록이며, 버전 조합을 바꾸면 그 조합의 기록을 보여 줍니다. 직접 실행하려면 저장소의 README에 있는 Docker 명령으로 서버를 띄우세요.";
-  document.getElementById("toolchain").textContent = `VSS ${S.meta.contracts.map((c) => c.version).join(" · ")} / KUKSA Databroker ${S.meta.brokers.map((b) => b.version).join(" · ")} / v${S.meta.version}`;
+  document.getElementById("toolchain").textContent = `VSS ${S.meta.contracts.map((c) => c.version).join(" · ")} / KUKSA Databroker ${S.meta.brokers.map((b) => b.version).join(" · ")} / v${S.meta.version}${/^[0-9a-f]{7}/.test(S.meta.revision || "") ? ` (${S.meta.revision.slice(0, 7)})` : ""}`;
 }
 
 function rail() {
@@ -332,7 +332,7 @@ function verifyTab() {
     <div class="row"><div class="grow"><b>${esc(src)}</b><div class="small muted">굵은 테두리가 배포 대상 조합입니다. 다른 칸을 체크하면 그 차량 조합에서도 함께 실행합니다 (최대 ${S.meta.limits?.environments ?? 15}개).</div></div>
       ${progress}<button class="btn" data-act="run" ${running || !S.source ? "disabled" : ""}>${api.live ? `${count}개 조합에서 실행` : `${count}개 조합 기록 보기`}</button></div>
     ${matrix()}
-    ${run ? `<div class="row">${stamp()}<span class="small muted">차량 상태 ${run.scenarios.length}가지 · 증거 지문 <span class="mono">${short(run.evidence_sha256)}</span></span></div>` : ""}
+    ${run ? `<div class="row">${stamp()}<span class="small muted">차량 상태 ${run.scenarios.length}가지 · 증거 지문 <span class="mono">${short(run.evidence_sha256)}</span>${run.host?.revision ? ` · 소스 커밋 <span class="mono">${esc(run.host.revision.slice(0, 10))}${run.host.revision.endsWith("+modified") ? " (수정됨)" : ""}</span>` : ""}</span></div>` : ""}
     ${run ? verdicts(run) + artifacts(run) + evidence(run) : `<div class="empty">아직 실행하지 않았습니다. 실행하면 각 칸에 기존 빌드와 수정 빌드의 결과가 채워집니다.</div>`}`;
 }
 
@@ -422,7 +422,7 @@ function releaseTab() {
     </ol>`;
   const current = active ? `<dl class="fields"><dt>상태</dt><dd><span class="tag ${health?.ok ? "pass" : "fail"}">${health?.ok ? "정상" : "비정상"}</span> ${health && !health.ok ? esc(health.reason) : ""}</dd>
     <dt>릴리스</dt><dd>#${active.id} · ${active.kind === "rollback" ? "되돌리기" : "배포"} · ${esc(when(active.finished_at))}</dd>
-    <dt>산출물</dt><dd class="digest">${esc(active.artifact)}</dd><dt>검증 실행</dt><dd class="mono">${esc(active.run_id)}</dd><dt>요청 키</dt><dd class="mono">${esc(active.key)}</dd></dl>
+    <dt>산출물</dt><dd class="digest">${esc(active.artifact)}</dd>${active.detail?.image ? `<dt>컨테이너 이미지</dt><dd class="digest">${esc(active.detail.image)}</dd>` : ""}<dt>검증 실행</dt><dd class="mono">${esc(active.run_id)}</dd><dt>요청 키</dt><dd class="mono">${esc(active.key)}</dd></dl>
     ${health?.checks?.length ? `<table class="mt8 t"><tr><th>항목</th><th>차량의 실제 값</th><th>앱 응답</th></tr>${health.checks.map((c) => `<tr class="${c.ok ? "" : "bad"}"><td class="mono">${esc(c.field)}</td><td class="mono">${esc(val(c.expected))}</td><td class="mono">${esc(val(c.actual))}</td></tr>`).join("")}</table>` : ""}` : `<div class="muted">올라가 있는 앱이 없습니다.</div>`;
   const history = (b.releases || []).length ? `<div class="scroll"><table class="t"><tr><th>#</th><th>종류</th><th>결과</th><th>산출물</th><th>요청 키</th><th>시각</th><th>내용</th></tr>${b.releases.map((r) => `<tr class="${["rolled_back", "failed", "interrupted"].includes(r.state) ? "bad" : ""}"><td>${r.id}</td><td>${r.kind === "rollback" ? "되돌리기" : "배포"}</td><td>${RELEASE[r.state] || esc(r.state)}</td><td class="mono small">${short(r.artifact)}</td><td class="mono small">${esc(r.key)}</td><td class="small">${esc(when(r.started_at))}</td><td class="small">${esc(r.detail?.health?.reason || (r.detail?.restored?.release ? `#${r.detail.restored.release}로 복구` : ""))}</td></tr>`).join("")}</table></div>` : `<div class="muted">기록 없음</div>`;
   return `${steps}

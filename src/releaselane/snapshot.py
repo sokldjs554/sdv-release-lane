@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -78,9 +77,8 @@ def release_story() -> dict:
 
 def export(out: Path, workers: int = 3, on_progress=print) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=workspace.ROOT, capture_output=True, text=True)
     meta = {"version": __version__, "mode": "recorded", "live": False, "runtime": "process", "recorded_at": time.time(),
-            "commit": commit.stdout.strip() or None, "limits": {"environments": len(runner.ALL), "free_editing": False},
+            "revision": workspace.revision(), "limits": {"environments": len(runner.ALL), "free_editing": False},
             "model": {"available": False, "name": None}, "policies": gate.LABELS, "apps": [],
             **catalog.toolchain_view()}
     _write(out / "meta.json", meta)
