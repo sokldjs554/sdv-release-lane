@@ -12,6 +12,7 @@
     {"id": "C10", "app": "speed-view", "from": "5.1", "to": "6.0", "title": "사용 신호에 변경 없음", "trap": "대조군: 수정하지 않아야 함"},
     {"id": "C11", "app": "speed-hud", "from": "4.0", "to": "4.0", "broker_from": "0.4.4", "broker_to": "0.7.2", "title": "브로커가 sdv.databroker.v1 API를 제거", "trap": "컴파일·단위 테스트 통과, 서비스 버전 불일치"},
     {"id": "C12", "app": "trip-summary", "from": "5.1", "to": "6.0", "bridge": true, "title": "주행거리 단위 변경, 두 계약을 동시에 지원", "trap": "이전 차량에서의 회귀"},
-    {"id": "C13", "app": "seat-profile", "from": "5.1", "to": "6.0", "bridge": true, "title": "착석 상태 변경, 두 계약을 동시에 지원", "trap": "이전 차량에서의 회귀"}
+    {"id": "C13", "app": "seat-profile", "from": "5.1", "to": "6.0", "bridge": true, "title": "착석 상태 변경, 두 계약을 동시에 지원", "trap": "이전 차량에서의 회귀"},
+    {"id": "C14", "app": "motor-gauge", "from": "6.0", "to": "6.1", "title": "모터 회전수가 앞·뒤 모터별 신호로 분리", "trap": "뒤 모터를 읽는 오답"}
   ]
 }
