@@ -36,7 +36,7 @@ uv sync && uv run releaselane fetch
 uv run releaselane verify C07 --candidate converts-everything --env vss6.1+kdb0.7.2
 ```
 
-보류면 종료 코드 2로 끝나므로 CI 단계로 쓸 수 있습니다. C++ 앱을 빌드하려면 `g++`, `libgrpc++-dev`, `protobuf-compiler-grpc`가 필요합니다.
+보류면 종료 코드 2로 끝나므로 CI 단계로 쓸 수 있습니다. C++ 앱을 빌드하려면 `g++`, `libgrpc++-dev`, `protobuf-compiler-grpc`가 필요합니다. x86-64 Linux에서만 돌며, Ubuntu 22.04와 24.04에서 테스트가 통과하는 것을 확인했습니다. Docker는 없어도 됩니다.
 
 ## 실험 결과 요약
 

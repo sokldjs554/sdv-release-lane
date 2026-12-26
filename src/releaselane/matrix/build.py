@@ -92,8 +92,10 @@ def cpp_sdk() -> Path:
             plugin = shutil.which("grpc_cpp_plugin")
             if not plugin:
                 raise workspace.LaneError("grpc_cpp_plugin이 없습니다. C++ 앱 빌드에는 protobuf-compiler-grpc가 필요합니다.")
-            subprocess.run(["protoc", f"-I{proto_root}", f"--cpp_out={work}", f"--grpc_out={work}",
-                            f"--plugin=protoc-gen-grpc={plugin}", *protos], check=True)
+            # Ubuntu 22.04 (and so Google Colab) ships protoc 3.12, which reads `optional` only with this flag.
+            # Later versions accept it and ignore it.
+            subprocess.run(["protoc", "--experimental_allow_proto3_optional", f"-I{proto_root}", f"--cpp_out={work}",
+                            f"--grpc_out={work}", f"--plugin=protoc-gen-grpc={plugin}", *protos], check=True)
             units = [*sorted(work.rglob("*.cc")), SDK / "cpp/src/runtime.cpp"]
             cflags, _ = _pkg_config()
             jobs, objects = [], []
