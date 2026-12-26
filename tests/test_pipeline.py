@@ -109,3 +109,43 @@ def test_a_run_names_the_commit_that_produced_it(monkeypatch):
     assert verify("C10")["host"]["revision"] == "0123abc"
     monkeypatch.setenv("RELEASELANE_REVISION", "not a commit; rm -rf")
     assert workspace.revision() != "not a commit; rm -rf"
+
+
+def test_ports_are_not_handed_out_twice_and_a_foreign_listener_is_not_mistaken_for_ours(tmp_path):
+    """Seen on the first CI run: two brokers started in parallel got one port, and one lane fed the other's vehicle."""
+    import socket
+    import subprocess
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+
+    import pytest
+
+    from releaselane import proc
+    from releaselane.matrix import runner
+
+    with ThreadPoolExecutor(16) as pool:
+        ports = list(pool.map(lambda _: proc.free_port(), range(400)))
+    assert len(set(ports)) == 400
+
+    port = proc.free_port()
+    with socket.socket() as other:  # some other process's service on the port our process was meant to open
+        other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        other.bind(("127.0.0.1", port))
+        other.listen()
+        loser = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])  # alive, but not listening
+        try:
+            assert proc.listens(loser.pid, port) is False
+            with pytest.raises(proc.PortTaken):
+                runner._wait_port(port, loser, 5)
+        finally:
+            loser.kill()
+            loser.wait()
+
+    owner = subprocess.Popen([sys.executable, "-c", "import socket,sys,time; s=socket.socket(); "
+                              "s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); "
+                              f"s.bind(('127.0.0.1', {port})); s.listen(); time.sleep(30)"])
+    try:
+        assert runner._wait_port(port, owner, 10) is True and proc.listens(owner.pid, port) is True
+    finally:
+        owner.kill()
+        owner.wait()

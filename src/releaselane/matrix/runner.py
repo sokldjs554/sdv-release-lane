@@ -54,19 +54,20 @@ def required(case: workspace.Case) -> list[Environment]:
     return target
 
 
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+free_port = proc.free_port
 
 
 def _wait_port(port: int, process, timeout: float) -> bool:
+    """True once `process` listens on the port. Raises PortTaken when something else answers there instead."""
     end = time.monotonic() + timeout
     while time.monotonic() < end and process.poll() is None:
         with socket.socket() as probe:
             probe.settimeout(0.2)
-            if probe.connect_ex(("127.0.0.1", port)) == 0:
-                return True
+            answers = probe.connect_ex(("127.0.0.1", port)) == 0
+        if answers:
+            if proc.listens(process.pid, port) is False:
+                raise proc.PortTaken(f"port {port} is held by another process")
+            return True
         time.sleep(0.03)
     return False
 
@@ -80,7 +81,11 @@ def broker(environment: Environment, work: Path):
         port = free_port()
         argv = [str(binary), "--insecure", "--address", "127.0.0.1", "--port", str(port), "--vss", str(model)]
         with proc.service(argv, work, proc.clean_env(work), log) as process:
-            if _wait_port(port, process, 10):
+            try:
+                ready = _wait_port(port, process, 10)
+            except proc.PortTaken:
+                continue
+            if ready:
                 yield port, log
                 return
     raise RuntimeError(f"Databroker {environment.broker} did not start: {proc.tail(log, 2000)}")
@@ -198,8 +203,7 @@ def run_environment(app, artifacts, environment: Environment, scenarios: list[di
             home = work / f"a{len(cells)}"
             home.mkdir()
             with broker(environment, home) as (port, broker_log):
-                app_port, log = free_port(), home / "app.log"
-                env = proc.clean_env(home, KUKSA_ADDRESS=f"127.0.0.1:{port}", PORT=str(app_port))
+                log = home / "app.log"
                 states = {s["id"]: s for s in scenarios}
 
                 def publish(scenario: str, states=states, port=port) -> dict:
@@ -209,12 +213,23 @@ def run_environment(app, artifacts, environment: Environment, scenarios: list[di
                     feed(port, signals, environment.vss)
                     return carried
 
-                with proc.service(artifact.argv, artifact.bundle, env, log) as process:
-                    if _wait_port(app_port, process, 15):
-                        cell = _probe(app, artifact, app_port, log, environment, scenarios, publish)
-                    else:
-                        cell = {"artifact": artifact.label, "env": environment.id, "status": "fail", "stage": "start",
-                                "checks": [], "error": {"kind": "start"}, "responses": [], "log": proc.tail(log), "reads": []}
+                for attempt in range(3):  # a port taken by another process is not the app's failure: try another
+                    app_port = free_port()
+                    env = proc.clean_env(home, KUKSA_ADDRESS=f"127.0.0.1:{port}", PORT=str(app_port))
+                    with proc.service(artifact.argv, artifact.bundle, env, log) as process:
+                        try:
+                            started = _wait_port(app_port, process, 15)
+                        except proc.PortTaken:
+                            if attempt < 2:
+                                continue
+                            started = False
+                        if started:
+                            cell = _probe(app, artifact, app_port, log, environment, scenarios, publish)
+                        else:
+                            cell = {"artifact": artifact.label, "env": environment.id, "status": "fail", "stage": "start",
+                                    "checks": [], "error": {"kind": "start"}, "responses": [], "log": proc.tail(log),
+                                    "reads": []}
+                    break
                 cell["broker_log"] = proc.tail(broker_log, 2500)
             cells.append(cell)
     return cells

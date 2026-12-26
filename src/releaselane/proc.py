@@ -10,8 +10,10 @@ import os
 import re
 import resource
 import signal
+import socket
 import subprocess
 import tempfile
+import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -86,3 +88,70 @@ def service(argv: list[str], cwd: Path, env: dict[str, str], log: Path):
         yield process
     finally:
         kill_group(process)
+
+
+class PortTaken(RuntimeError):
+    """The port answers, but the process listening on it is not the one that was started for it."""
+
+
+_issued: dict[int, float] = {}
+_issued_lock = threading.Lock()
+
+
+def free_port() -> int:
+    """A local port that is free now and that this process has not handed out in the last two minutes.
+
+    The kernel may return the same port to two callers when the first has not bound it yet. Two brokers started in
+    parallel then share a number: one fails to bind and its caller talks to the other one's vehicle. Remembering what
+    was handed out closes that inside this process; `listens` covers other processes on the machine.
+    """
+    with _issued_lock:
+        now = time.monotonic()
+        for port in [port for port, at in _issued.items() if now - at > 120]:
+            del _issued[port]
+        for _ in range(200):
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 0))
+                port = probe.getsockname()[1]
+            if port not in _issued:
+                _issued[port] = now
+                return port
+    raise RuntimeError("no free local port")
+
+
+def _family(pid: int) -> set[int]:
+    found, queue = {pid}, [pid]
+    while queue:
+        current = queue.pop()
+        for task in Path(f"/proc/{current}/task").glob("*/children"):
+            for child in map(int, task.read_text().split()):
+                if child not in found:
+                    found.add(child)
+                    queue.append(child)
+    return found
+
+
+def listens(pid: int, port: int) -> bool | None:
+    """Whether the process `pid`, or one it started, holds the listening socket on `port`. None when it cannot be told."""
+    try:
+        inodes = set()
+        for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+            if not Path(table).is_file():
+                continue
+            for line in Path(table).read_text().splitlines()[1:]:
+                fields = line.split()
+                if fields[3] == "0A" and int(fields[1].rsplit(":", 1)[1], 16) == port:
+                    inodes.add(fields[9])
+        if not inodes:
+            return False
+        for member in _family(pid):
+            for fd in Path(f"/proc/{member}/fd").iterdir():
+                try:
+                    target = os.readlink(fd)
+                except OSError:
+                    continue
+                if target.startswith("socket:[") and target[8:-1] in inodes:
+                    return True
+        return False
+    except (OSError, ValueError, IndexError):
+        return None

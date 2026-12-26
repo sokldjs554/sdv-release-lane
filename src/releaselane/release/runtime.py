@@ -100,6 +100,11 @@ class ProcessRuntime:
         row = self.ledger.one("SELECT pid, port, tag FROM processes WHERE bench=? AND role=?", (bench, role))
         return row["port"] if row and _alive(row["pid"], row["tag"]) else None
 
+    def listening(self, bench: str, role: str) -> bool | None:
+        """Whether the recorded process is the one holding its port. None when that cannot be told."""
+        row = self.ledger.one("SELECT pid, port FROM processes WHERE bench=? AND role=?", (bench, role))
+        return proc.listens(row["pid"], row["port"]) if row else False
+
     def log(self, bench: str, role: str) -> str:
         path = self.home / bench / f"{role}.log"
         return proc.tail(path, 6000) if path.is_file() else ""
@@ -110,9 +115,16 @@ class ProcessRuntime:
         port = runner.free_port()
         work = self.home / bench
         work.mkdir(parents=True, exist_ok=True)
-        self._spawn(bench, "vehicle", [str(binary), "--insecure", "--address", "127.0.0.1", "--port", str(port),
-                                       "--vss", str(model)], work, proc.clean_env(work), port)
-        _wait(port)
+        for attempt in range(3):
+            pid = self._spawn(bench, "vehicle", [str(binary), "--insecure", "--address", "127.0.0.1", "--port", str(port),
+                                                 "--vss", str(model)], work, proc.clean_env(work), port)
+            try:
+                _wait(port, owner=lambda pid=pid, port=port: proc.listens(pid, port))
+                break
+            except proc.PortTaken:  # another process got the port first: this broker is not the one answering
+                if attempt == 2:
+                    raise
+                port = runner.free_port()
         signals, _ = vehicle.encode(state, environment.vss)
         runner.feed(port, signals, environment.vss)
         return port
@@ -188,6 +200,10 @@ class DockerRuntime(ProcessRuntime):
         state = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", row["tag"]], capture_output=True)
         return row["port"] if state.stdout.strip() == b"true" else None
 
+    def listening(self, bench: str, role: str) -> bool | None:
+        # The container's socket belongs to Docker, not to a process of ours. `docker run` itself fails on a taken port.
+        return None if role == "app" else super().listening(bench, role)
+
     def log(self, bench: str, role: str) -> str:
         if role != "app":
             return super().log(bench, role)
@@ -206,16 +222,22 @@ def network_args() -> list[str]:
     return args
 
 
-def _wait(port: int, timeout: float = 10, alive=None) -> None:
-    """Wait for the port to open. With `alive`, stop as soon as the process that should open it is gone."""
+def _wait(port: int, timeout: float = 10, alive=None, owner=None) -> None:
+    """Wait for the port to open. With `alive`, stop as soon as the process that should open it is gone.
+
+    With `owner`, a port that answers but is held by some other process raises PortTaken instead of passing.
+    """
     import socket
 
     end, checked = time.monotonic() + timeout, time.monotonic()
     while time.monotonic() < end:
         with socket.socket() as probe:
             probe.settimeout(0.2)
-            if probe.connect_ex(("127.0.0.1", port)) == 0:
-                return
+            answers = probe.connect_ex(("127.0.0.1", port)) == 0
+        if answers:
+            if owner is not None and owner() is False:
+                raise proc.PortTaken(f"port {port} is held by another process")
+            return
         if alive is not None and time.monotonic() - checked > 0.25:  # the check can cost a `docker inspect`
             checked = time.monotonic()
             if not alive():

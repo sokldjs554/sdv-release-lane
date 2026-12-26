@@ -145,9 +145,9 @@ class Deployer:
         run = self.ledger.run(release["run_id"]) if release else None
         return self._probe(port, row["vss"], run["case"]["app"] if run else None, vehicle)
 
-    def _probe(self, port: int, vss: str, app_name: str | None, vehicle, alive=None) -> dict:
+    def _probe(self, port: int, vss: str, app_name: str | None, vehicle, alive=None, owner=None) -> dict:
         try:
-            runtime_wait(port, alive)
+            runtime_wait(port, alive, owner)
             status, body = runner.fetch(port, "/view")
         except (OSError, ValueError, RuntimeError, http.client.HTTPException) as exc:
             return {"ok": False, "reason": f"응답 없음: {type(exc).__name__}", "checks": []}
@@ -295,7 +295,8 @@ class Deployer:
             health = {"ok": False, "reason": "점검 전"}
             for _ in range(PROBES):
                 health = self._probe(port, bench_row["vss"], run["case"]["app"], vehicle,
-                                     alive=lambda: self.runtime.port(bench, "app") == port)
+                                     alive=lambda: self.runtime.port(bench, "app") == port,
+                                     owner=lambda: self.runtime.listening(bench, "app"))
                 if not health["ok"]:
                     break
             if health["ok"] and self.runtime.port(bench, "app") != port:
@@ -392,10 +393,10 @@ class Deployer:
         return report
 
 
-def runtime_wait(port: int, alive=None) -> None:
+def runtime_wait(port: int, alive=None, owner=None) -> None:
     from .runtime import _wait
 
-    _wait(port, 15, alive)
+    _wait(port, 15, alive, owner)
 
 
 def _crash_point(name: str) -> None:
