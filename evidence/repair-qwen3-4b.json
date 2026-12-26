@@ -2,6 +2,7 @@
  "model": "qwen3-4b-instruct",
  "local": true,
  "usd_per_million_tokens": null,
+ "request_overrides": {},
  "runs": [
   {
    "case": "C01",

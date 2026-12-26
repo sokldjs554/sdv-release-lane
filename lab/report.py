@@ -116,7 +116,10 @@ def repairs() -> str:
             + f"\n\n토큰: 입력 {tokens_in:,} / 출력 {tokens_out:,}. "
             + ("로컬 CPU에서 실행해 API 비용은 없고, 비용은 위의 시간입니다." if data.get("local")
                else f"비용: ${usd:.2f} (백만 토큰당 입력 ${data['usd_per_million_tokens'][0]}, "
-                    f"출력 ${data['usd_per_million_tokens'][1]} 기준)."))
+                    f"출력 ${data['usd_per_million_tokens'][1]} 기준으로 계산한 값이고, 청구서와 대조하지 않았습니다)."
+               ) + " 요청 설정: " + (
+                   "기본값(온도 0, 출력 최대 1,400토큰)." if not data.get("request_overrides")
+                   else "기본값에서 바꾼 항목 `" + json.dumps(data["request_overrides"], ensure_ascii=False) + "`."))
     return "\n\n".join(parts) or "모델 실험 기록이 아직 없습니다."
 
 

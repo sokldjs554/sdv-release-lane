@@ -53,7 +53,8 @@ def main() -> None:
         raise SystemExit("--price is required for a hosted model, so that cost and the budget cap mean something")
     model = llm.OpenAICompatible(args.url, args.model, os.environ.get(args.key_env) if args.key_env else None,
                                  overrides=json.loads(args.body))
-    fresh = {"model": args.model, "local": local, "usd_per_million_tokens": llm.PRICES.get(args.model), "runs": []}
+    fresh = {"model": args.model, "local": local, "usd_per_million_tokens": llm.PRICES.get(args.model),
+             "request_overrides": json.loads(args.body), "runs": []}
     data = json.loads(args.out.read_text()) if args.out.is_file() else fresh
     done = {(r["case"], r["arm"]) for r in data["runs"]}
     for arm in args.arms.split(","):

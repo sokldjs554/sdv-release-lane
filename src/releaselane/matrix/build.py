@@ -173,7 +173,10 @@ def _cpp(app: workspace.App, src: Path, bundle: Path, home: Path, contract: str)
 
 
 def _contract(root: Path, contract: str) -> tuple[Stage, str | None]:
-    """Static check: does the build contract contain every datapoint the manifest requires?"""
+    """Static check: does the build contract contain every datapoint the manifest requires?
+
+    A datapoint marked `optional: true` may be absent: an app that serves two VSS releases lists the old signal so.
+    """
     try:
         declared = workspace.manifest(root)
     except workspace.LaneError as exc:
@@ -181,10 +184,12 @@ def _contract(root: Path, contract: str) -> tuple[Stage, str | None]:
     known, issues = vss.load(contract), []
     for path in declared["paths"]:
         if path not in known:
+            if path in declared["optional"]:
+                continue
             issues.append({"kind": "missing", "path": path, "message": f"{path}: VSS {contract}에 없음"})
         elif known[path].deprecation:
             issues.append({"kind": "deprecated", "path": path, "message": f"{path}: {known[path].deprecation}"})
-    log = "\n".join(i["message"] for i in issues) or f"필요 신호 {len(declared['paths'])}개가 모두 VSS {contract}에 있음"
+    log = "\n".join(i["message"] for i in issues) or f"필요 신호 {len(declared['paths']) - len(declared['optional'])}개가 모두 VSS {contract}에 있음"
     return Stage("contract", "fail" if issues else "pass", log=log, issues=issues), declared["api"]
 
 

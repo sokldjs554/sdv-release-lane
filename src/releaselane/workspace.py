@@ -171,8 +171,10 @@ def manifest(root: Path) -> dict:
         config = next(i["config"] for i in data["interfaces"] if i["type"] == "vehicle-signal-interface")
         api = next((i["config"]["api"] for i in data["interfaces"] if i["type"] == "databroker-client"), None)
         contract = _SRC.search(config["src"])
-        return {"contract": contract[1] if contract else None, "api": api,
-                "paths": [d["path"] for d in config["datapoints"]["required"]]}
+        points = config["datapoints"]["required"]
+        # Velocitas: `optional: true` means the app can work without the datapoint being present in the system.
+        return {"contract": contract[1] if contract else None, "api": api, "paths": [d["path"] for d in points],
+                "optional": [d["path"] for d in points if d.get("optional") is True]}
     except (OSError, ValueError, KeyError, StopIteration, TypeError) as exc:
         raise LaneError(f"{MANIFEST}를 읽을 수 없습니다: {type(exc).__name__}") from None
 

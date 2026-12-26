@@ -76,6 +76,26 @@ jobs:
           name: experiment-rerun
           path: rerun
 
+  model-evidence:
+    # No model is called here. The proposals the models made are in the evidence files as patches;
+    # this judges each of them again and fails when a verdict differs from the record.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler-grpc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: .cache/releaselane
+          key: toolchain-${{ hashFiles('src/releaselane/toolchain.lock.json', 'sdk/cpp/**') }}
+      - run: uv sync --frozen
+      - run: uv run releaselane fetch
+      - name: Judge the recorded model proposals again
+        run: uv run python lab/rejudge.py evidence/repair-*.json
+
   image:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

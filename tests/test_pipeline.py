@@ -149,3 +149,28 @@ def test_ports_are_not_handed_out_twice_and_a_foreign_listener_is_not_mistaken_f
     finally:
         owner.kill()
         owner.wait()
+
+
+def test_a_signal_listed_as_optional_may_be_missing_from_the_new_release():
+    """A two-release app lists the old signal next to the new one. Mandatory, that is a false claim; optional, it is not."""
+    import json as _json
+
+    from releaselane.repair import edits
+
+    case = workspace.case("C13")
+    reference = next(c for c in _json.loads((workspace.ROOT / "corpus/candidates.json").read_text())["candidates"]["C13"]
+                     if c["id"] == "reference")
+    code = [e for e in reference["edits"] if e["file"] != "AppManifest.json"]
+    old = '"path": "Vehicle.Cabin.Seat.Row1.DriverSide.IsOccupied"'
+    new = '"path": "Vehicle.Cabin.Seat.Row1.DriverSide.OccupancyStatus"'
+
+    def decided(old_entry: str) -> dict:
+        both = {"file": "AppManifest.json", "find": f'{old},\n"access": "read"',
+                "replace": f'{old_entry},\n"access": "read"\n}},\n{{\n{new},\n"access": "read"'}
+        patch, errors = edits.to_patch(case, [*code, both])
+        assert not errors, errors
+        return pipeline.verify(case, patch)["gate"]
+
+    mandatory = decided(old)
+    assert mandatory["decision"] == "hold" and [r["code"] for r in mandatory["reasons"]] == ["contract"]
+    assert decided(f'{old},\n"optional": true')["decision"] == "approve"
