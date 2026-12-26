@@ -135,7 +135,10 @@ def git(cwd: Path, *args: str, stdin: str | None = None) -> str:
            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CEILING_DIRECTORIES": str(Path(cwd).parent),
            "GIT_AUTHOR_NAME": "releaselane", "GIT_AUTHOR_EMAIL": "lane@localhost",
            "GIT_COMMITTER_NAME": "releaselane", "GIT_COMMITTER_EMAIL": "lane@localhost",
-           "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}
+           "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+           # `git commit` otherwise starts a background maintenance process that writes into .git while it is copied.
+           "GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false",
+           "GIT_CONFIG_KEY_1": "gc.auto", "GIT_CONFIG_VALUE_1": "0"}
     done = subprocess.run(["git", *args], cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
     if done.returncode:
         raise LaneError(f"git {args[0]}: {done.stderr.strip() or done.stdout.strip()}")

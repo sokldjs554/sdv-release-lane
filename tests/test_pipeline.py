@@ -176,3 +176,26 @@ def test_a_signal_listed_as_optional_may_be_missing_from_the_new_release():
     mandatory = decided(old)
     assert mandatory["decision"] == "hold" and [r["code"] for r in mandatory["reasons"]] == ["contract"]
     assert decided(f'{old},\n"optional": true')["decision"] == "approve"
+
+
+def test_git_leaves_no_background_process_writing_into_a_checkout(tmp_path):
+    """Seen on GitHub with git 2.56: a verification copied .git while `git maintenance` held a lock in it, and crashed."""
+    import os
+    import subprocess
+
+    seen = {}
+    real = subprocess.run
+
+    def record(argv, **options):
+        if argv[:2] == ["git", "commit"]:
+            trace = tmp_path / "trace"
+            done = real(argv, **{**options, "env": {**options["env"], "GIT_TRACE": str(trace)}})
+            seen["trace"] = trace.read_text()
+            return done
+        return real(argv, **options)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(workspace.subprocess, "run", record)
+        workspace.checkout(workspace.case("C07"), tmp_path / "co")
+    assert "commit" in seen["trace"] and "maintenance" not in seen["trace"] and "gc --auto" not in seen["trace"]
+    assert not any(name.endswith(".lock") for _, _, names in os.walk(tmp_path / "co/.git") for name in names)
