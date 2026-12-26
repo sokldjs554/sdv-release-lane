@@ -16,7 +16,7 @@
 docker compose up --build
 ```
 
-http://localhost:8000 을 엽니다. 처음 빌드는 VSS 5개 판과 Databroker 3개 판을 내려받아 해시를 확인하고 C++ gRPC 런타임을 컴파일하느라 몇 분 걸립니다.
+http://localhost:8000 을 엽니다. Docker 엔진이 필요합니다(macOS는 Docker Desktop. `brew install docker`는 명령줄 도구만 설치합니다). 이미지는 x86-64로 고정돼 있어 Apple Silicon에서는 에뮬레이션으로 돌며, 이 구성은 직접 시험하지 못했습니다. Docker를 설치하기 어렵다면 GitHub Codespaces에서 `RELEASELANE_MODE=public docker compose up --build`로 띄울 수 있습니다. 처음 빌드는 VSS 5개 판과 Databroker 3개 판을 내려받아 해시를 확인하고 C++ gRPC 런타임을 컴파일하느라 몇 분 걸립니다.
 
 ## 워크벤치에서 하는 일
 

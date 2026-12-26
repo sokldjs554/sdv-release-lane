@@ -2,6 +2,8 @@
 services:
   workbench:
     build: .
+    # 고정해 둔 Databroker 실행 파일이 x86-64용입니다. Apple Silicon에서는 에뮬레이션으로 돌아 느립니다.
+    platform: linux/amd64
     ports: ["127.0.0.1:8000:8000"]
     environment:
       # public: 저장소에 있는 수정안만 실행 / local: 직접 고친 코드도 실행 (자기 컴퓨터에서만 쓰세요)
