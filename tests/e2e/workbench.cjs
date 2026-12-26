@@ -16,7 +16,7 @@ async function main() {
 
   await page.goto(base);
   await page.waitForSelector(".track");
-  expect((await page.locator(".lane-item").count()) === 13, "13 prepared lanes");
+  expect((await page.locator(".lane-item").count()) === 14, "14 prepared lanes");
   expect((await text(".mode")).includes("실시간 실행"), "live mode badge");
   await page.screenshot({ path: `${shots}/1-patch.png`, fullPage: true });
 

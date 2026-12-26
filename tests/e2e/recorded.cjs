@@ -18,7 +18,7 @@ async function main() {
 
   await page.goto(base);
   await page.waitForSelector(".track");
-  expect((await page.locator(".lane-item").count()) === 13, "13 prepared lanes");
+  expect((await page.locator(".lane-item").count()) === 14, "14 prepared lanes");
   expect((await text(".mode")).includes("기록 재생"), "recorded mode badge");
 
   await page.click('[data-act="lane"][data-id="C07"]');

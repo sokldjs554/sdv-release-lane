@@ -23,7 +23,7 @@ def finish(api, job):
 def test_catalog_and_change_analysis(lane):
     api = client(lane)
     assert api.get("/api/meta").json()["mode"] == "public"
-    assert len(api.get("/api/lanes").json()["lanes"]) == 13
+    assert len(api.get("/api/lanes").json()["lanes"]) == 14
     detail = api.get("/api/lanes/C07").json()
     assert detail["analysis"]["impact"] == "silent" and any(s["id"] == "C07/reference" for s in detail["sources"])
     custom = api.get("/api/lanes/trip-summary@6.1+kdb0.7.2").json()

@@ -2,25 +2,25 @@
  "audit_scenarios": 24,
  "summary": {
   "build_unit": {
-   "approved": 47,
-   "false_approvals": 32,
+   "approved": 51,
+   "false_approvals": 35,
    "false_holds": 0,
-   "bad_patches": 33,
-   "good_patches": 15
+   "bad_patches": 36,
+   "good_patches": 16
   },
   "static": {
-   "approved": 38,
-   "false_approvals": 23,
+   "approved": 41,
+   "false_approvals": 25,
    "false_holds": 0,
-   "bad_patches": 33,
-   "good_patches": 15
+   "bad_patches": 36,
+   "good_patches": 16
   },
   "lane": {
-   "approved": 16,
+   "approved": 17,
    "false_approvals": 1,
    "false_holds": 0,
-   "bad_patches": 33,
-   "good_patches": 15
+   "bad_patches": 36,
+   "good_patches": 16
   }
  },
  "rows": [
@@ -48,7 +48,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 2248
+   "ms": 2515
   },
   {
    "case": "C01",
@@ -68,7 +68,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 2597
+   "ms": 2525
   },
   {
    "case": "C01",
@@ -92,7 +92,7 @@
    ],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 2590
+   "ms": 2648
   },
   {
    "case": "C01",
@@ -116,7 +116,7 @@
    ],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 2242
+   "ms": 2762
   },
   {
    "case": "C02",
@@ -143,7 +143,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 3957
+   "ms": 4458
   },
   {
    "case": "C02",
@@ -163,7 +163,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 5144
+   "ms": 6377
   },
   {
    "case": "C02",
@@ -187,7 +187,7 @@
    ],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 5122
+   "ms": 6041
   },
   {
    "case": "C03",
@@ -212,7 +212,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1662
+   "ms": 1597
   },
   {
    "case": "C03",
@@ -232,7 +232,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 1410
+   "ms": 1823
   },
   {
    "case": "C03",
@@ -256,7 +256,7 @@
    ],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 1607
+   "ms": 1995
   },
   {
    "case": "C03",
@@ -278,7 +278,7 @@
    ],
    "warnings": [],
    "changed_lines": 7,
-   "ms": 1504
+   "ms": 1878
   },
   {
    "case": "C04",
@@ -302,7 +302,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 4539
+   "ms": 5266
   },
   {
    "case": "C04",
@@ -322,7 +322,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 6,
-   "ms": 4307
+   "ms": 5219
   },
   {
    "case": "C04",
@@ -346,7 +346,7 @@
    ],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 4178
+   "ms": 5144
   },
   {
    "case": "C05",
@@ -371,7 +371,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1482
+   "ms": 2020
   },
   {
    "case": "C05",
@@ -391,7 +391,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 1602
+   "ms": 1821
   },
   {
    "case": "C05",
@@ -415,7 +415,7 @@
    ],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 1844
+   "ms": 1962
   },
   {
    "case": "C06",
@@ -441,7 +441,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 4486
+   "ms": 5113
   },
   {
    "case": "C06",
@@ -461,7 +461,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 12,
-   "ms": 4161
+   "ms": 5205
   },
   {
    "case": "C06",
@@ -486,7 +486,7 @@
    ],
    "warnings": [],
    "changed_lines": 12,
-   "ms": 4262
+   "ms": 4873
   },
   {
    "case": "C06",
@@ -510,7 +510,7 @@
    ],
    "warnings": [],
    "changed_lines": 12,
-   "ms": 4066
+   "ms": 4628
   },
   {
    "case": "C06",
@@ -537,7 +537,7 @@
    ],
    "warnings": [],
    "changed_lines": 9,
-   "ms": 4262
+   "ms": 5122
   },
   {
    "case": "C07",
@@ -561,7 +561,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1547
+   "ms": 1946
   },
   {
    "case": "C07",
@@ -581,7 +581,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 1475
+   "ms": 2024
   },
   {
    "case": "C07",
@@ -605,7 +605,7 @@
    ],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 1611
+   "ms": 2138
   },
   {
    "case": "C07",
@@ -629,7 +629,7 @@
    ],
    "warnings": [],
    "changed_lines": 6,
-   "ms": 1564
+   "ms": 2046
   },
   {
    "case": "C07",
@@ -654,7 +654,7 @@
    ],
    "warnings": [],
    "changed_lines": 7,
-   "ms": 1620
+   "ms": 2060
   },
   {
    "case": "C07",
@@ -676,7 +676,7 @@
    ],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 1632
+   "ms": 2249
   },
   {
    "case": "C08",
@@ -701,7 +701,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1891
+   "ms": 2317
   },
   {
    "case": "C08",
@@ -721,7 +721,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 15,
-   "ms": 1973
+   "ms": 2108
   },
   {
    "case": "C08",
@@ -745,7 +745,7 @@
    ],
    "warnings": [],
    "changed_lines": 10,
-   "ms": 1738
+   "ms": 2057
   },
   {
    "case": "C08",
@@ -769,7 +769,7 @@
    ],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 1990
+   "ms": 2353
   },
   {
    "case": "C09",
@@ -794,7 +794,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1929
+   "ms": 2305
   },
   {
    "case": "C09",
@@ -814,7 +814,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 16,
-   "ms": 1892
+   "ms": 2258
   },
   {
    "case": "C09",
@@ -838,7 +838,7 @@
    ],
    "warnings": [],
    "changed_lines": 16,
-   "ms": 1942
+   "ms": 2255
   },
   {
    "case": "C10",
@@ -858,7 +858,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1963
+   "ms": 2262
   },
   {
    "case": "C10",
@@ -880,7 +880,7 @@
     "unneeded"
    ],
    "changed_lines": 4,
-   "ms": 1731
+   "ms": 1966
   },
   {
    "case": "C11",
@@ -904,7 +904,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 4221
+   "ms": 4823
   },
   {
    "case": "C11",
@@ -924,7 +924,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 4386
+   "ms": 5272
   },
   {
    "case": "C11",
@@ -944,7 +944,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 4,
-   "ms": 4451
+   "ms": 5227
   },
   {
    "case": "C12",
@@ -968,7 +968,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1426
+   "ms": 1859
   },
   {
    "case": "C12",
@@ -988,7 +988,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 23,
-   "ms": 1467
+   "ms": 1884
   },
   {
    "case": "C12",
@@ -1012,7 +1012,7 @@
    ],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 1723
+   "ms": 2123
   },
   {
    "case": "C12",
@@ -1037,7 +1037,7 @@
    ],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 1520
+   "ms": 2017
   },
   {
    "case": "C12",
@@ -1059,7 +1059,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 8,
-   "ms": 1507
+   "ms": 2455
   },
   {
    "case": "C13",
@@ -1084,7 +1084,7 @@
    ],
    "warnings": [],
    "changed_lines": 0,
-   "ms": 1664
+   "ms": 2299
   },
   {
    "case": "C13",
@@ -1104,7 +1104,7 @@
    "reasons": [],
    "warnings": [],
    "changed_lines": 22,
-   "ms": 1762
+   "ms": 2218
   },
   {
    "case": "C13",
@@ -1128,7 +1128,100 @@
    ],
    "warnings": [],
    "changed_lines": 15,
-   "ms": 1645
+   "ms": 2219
+  },
+  {
+   "case": "C14",
+   "candidate": "unchanged",
+   "title": "수정 없이 새 계약으로 다시 빌드",
+   "fault": "unchanged",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.1+kdb0.7.2:service"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "hold",
+    "lane": "hold"
+   },
+   "reasons": [
+    "contract",
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 0,
+   "ms": 2251
+  },
+  {
+   "case": "C14",
+   "candidate": "reference",
+   "title": "기준 수정안",
+   "fault": null,
+   "releasable": true,
+   "audit_behaviour": true,
+   "audit_failures": [],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "approve"
+   },
+   "reasons": [],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 2311
+  },
+  {
+   "case": "C14",
+   "candidate": "reads-rear-motor",
+   "title": "뒤 모터 신호를 읽음",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 2307
+  },
+  {
+   "case": "C14",
+   "candidate": "reads-engine-speed",
+   "title": "엔진 회전수를 읽음",
+   "fault": "wrong_signal",
+   "releasable": false,
+   "audit_behaviour": false,
+   "audit_failures": [
+    "vss6.1+kdb0.7.2:behaviour"
+   ],
+   "build": "pass",
+   "unit": "pass",
+   "decisions": {
+    "build_unit": "approve",
+    "static": "approve",
+    "lane": "hold"
+   },
+   "reasons": [
+    "matrix"
+   ],
+   "warnings": [],
+   "changed_lines": 4,
+   "ms": 2374
   }
  ]
 }

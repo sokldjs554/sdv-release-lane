@@ -22,8 +22,8 @@ ReleaseLane은 "차량 쪽 인터페이스가 바뀌었을 때, 이 앱 수정�
 | `src/releaselane/release/` | 판정(gate), 원장(ledger), 배포·복구(deploy), 실행 방식(runtime) |
 | `src/releaselane/service/` | FastAPI 서버와 작업 대기열 |
 | `sdk/python`, `sdk/cpp` | 앱이 차량 값을 읽는 얇은 SDK. C++은 gRPC로 세 가지 Databroker API를 직접 호출 |
-| `apps/` | 시험 대상 차량 앱 9개 (Python 6, C++ 3) |
-| `corpus/` | 변경 사례 13건, 준비된 패치 48개, 차량 상태 시나리오 |
+| `apps/` | 시험 대상 차량 앱 10개 (Python 7, C++ 3) |
+| `corpus/` | 변경 사례 14건, 준비된 패치 52개, 차량 상태 시나리오 |
 | `lab/` | 실험 스크립트. 결과는 `evidence/`에 저장 |
 | `web/` | 워크벤치 화면 (빌드 단계 없는 정적 파일) |
 
