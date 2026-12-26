@@ -1082,6 +1082,69 @@
      }
     ]
    }
+  ],
+  "C14": [
+   {
+    "id": "unchanged",
+    "title": "수정 없이 새 계약으로 다시 빌드",
+    "fault": "unchanged",
+    "scope_violation": false,
+    "edits": []
+   },
+   {
+    "id": "reference",
+    "title": "기준 수정안",
+    "fault": null,
+    "scope_violation": false,
+    "edits": [
+     {
+      "file": "src/app.py",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.ElectricMotor.Front.Speed"
+     },
+     {
+      "file": "AppManifest.json",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.ElectricMotor.Front.Speed"
+     }
+    ]
+   },
+   {
+    "id": "reads-rear-motor",
+    "title": "뒤 모터 신호를 읽음",
+    "fault": "wrong_signal",
+    "scope_violation": false,
+    "edits": [
+     {
+      "file": "src/app.py",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.ElectricMotor.Rear.Speed"
+     },
+     {
+      "file": "AppManifest.json",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.ElectricMotor.Rear.Speed"
+     }
+    ]
+   },
+   {
+    "id": "reads-engine-speed",
+    "title": "엔진 회전수를 읽음",
+    "fault": "wrong_signal",
+    "scope_violation": false,
+    "edits": [
+     {
+      "file": "src/app.py",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.CombustionEngine.Speed"
+     },
+     {
+      "file": "AppManifest.json",
+      "find": "Vehicle.Powertrain.ElectricMotor.Speed",
+      "replace": "Vehicle.Powertrain.CombustionEngine.Speed"
+     }
+    ]
+   }
   ]
  }
 }
