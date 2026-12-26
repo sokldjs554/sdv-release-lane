@@ -1,0 +1,10 @@
+name = "motor-gauge"
+title = "모터 회전수"
+language = "python"
+sources = ["src/app.py"]
+tests = ["tests/test_app.py"]
+
+[view.motor_rpm]
+truth = "motor_rpm"
+tolerance = 0.51
+meaning = "앞 구동 모터 회전수(rpm), 정수"

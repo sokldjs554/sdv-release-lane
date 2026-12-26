@@ -1,0 +1,26 @@
+{
+  "manifestVersion": "v3",
+  "name": "motor-gauge",
+  "interfaces": [
+    {
+      "type": "vehicle-signal-interface",
+      "config": {
+        "src": "https://github.com/COVESA/vehicle_signal_specification/releases/download/v6.0/vss.json",
+        "datapoints": {
+          "required": [
+            {
+              "path": "Vehicle.Powertrain.ElectricMotor.Speed",
+              "access": "read"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "databroker-client",
+      "config": {
+        "api": "kuksa-client"
+      }
+    }
+  ]
+}
