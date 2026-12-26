@@ -112,7 +112,10 @@ def create_app(lane: Lane | None = None, settings: Settings | None = None, model
         if api and origin and request.method not in ("GET", "HEAD", "OPTIONS"):
             # A browser sends Origin with every cross-site write. Only this server's own pages, or the one
             # origin named in RELEASELANE_CORS, may change state.
-            own = origin.split("://", 1)[-1].lower() == request.headers.get("host", "").lower()
+            # A port forwarder may rewrite Origin or Host (GitHub Codespaces does), so the browser's own verdict counts
+            # too: Sec-Fetch-Site is set by the browser and a page cannot forge it.
+            own = (origin.split("://", 1)[-1].lower() == request.headers.get("host", "").lower()
+                   or request.headers.get("sec-fetch-site", "").lower() == "same-origin")
             if not own and origin != settings.cors:
                 return JSONResponse({"error": {"code": "origin", "message": "다른 사이트에서 온 요청입니다."}}, status_code=403)
         if api and not reads.allow(client(request)):

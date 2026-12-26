@@ -100,6 +100,12 @@ def test_local_mode_answers_only_to_local_names_and_its_own_pages(lane):
     # A cross-site request that does reach the right host is refused by its Origin.
     assert api.post("/api/lanes/C10/runs", json=body, headers={"origin": "https://evil.example"}).status_code == 403
     assert api.post("/api/lanes/C10/runs", json=body, headers={"origin": "http://localhost"}).status_code == 202
+    # Behind a port forwarder Origin and Host differ even for the server's own page; the browser still says which it is.
+    forwarded = {"origin": "http://localhost:8000"}
+    write = "/api/lanes/C10/preview"
+    assert api.post(write, json=body, headers=forwarded).status_code == 403
+    assert api.post(write, json=body, headers={**forwarded, "sec-fetch-site": "cross-site"}).status_code == 403
+    assert api.post(write, json=body, headers={**forwarded, "sec-fetch-site": "same-origin"}).status_code == 200
     assert client(lane, mode="local", hosts="lab.internal").get("/api/meta", headers={"host": "lab.internal"}).status_code == 200
     assert client(lane).get("/api/meta", headers={"host": "anything.example"}).status_code == 200  # public mode
 
