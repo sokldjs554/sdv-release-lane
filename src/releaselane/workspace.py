@@ -192,9 +192,11 @@ def set_contract(root: Path, version: str) -> None:
 
 def revision() -> str:
     """The commit this platform and its corpus were run from, so a recorded run names the code that produced it."""
-    pinned = os.environ.get("RELEASELANE_REVISION", "")
-    if re.fullmatch(r"[0-9a-f]{7,40}", pinned):
-        return pinned
+    # Set at image build (CI) or by the host at run time (Render names the deployed commit in RENDER_GIT_COMMIT).
+    for name in ("RELEASELANE_REVISION", "RENDER_GIT_COMMIT"):
+        pinned = os.environ.get(name, "")
+        if re.fullmatch(r"[0-9a-f]{7,40}", pinned):
+            return pinned
     try:
         git = ["git", "-C", str(ROOT)]
         head = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10, check=True)

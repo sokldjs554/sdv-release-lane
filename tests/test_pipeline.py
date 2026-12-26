@@ -109,6 +109,8 @@ def test_a_run_names_the_commit_that_produced_it(monkeypatch):
     assert verify("C10")["host"]["revision"] == "0123abc"
     monkeypatch.setenv("RELEASELANE_REVISION", "not a commit; rm -rf")
     assert workspace.revision() != "not a commit; rm -rf"
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "89abcdef")  # the host names the commit when the image was built without one
+    assert workspace.revision() == "89abcdef"
 
 
 def test_ports_are_not_handed_out_twice_and_a_foreign_listener_is_not_mistaken_for_ours(tmp_path):
