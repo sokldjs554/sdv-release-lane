@@ -7,7 +7,6 @@ name = "releaselane"
 version = "0.1.0"
 description = "Executes vehicle apps against real VSS and KUKSA versions before they are released"
 requires-python = ">=3.11,<3.14"
-license = "MIT"
 dependencies = [
   "kuksa-client==0.6.0",
   "fastapi>=0.119,<1",
