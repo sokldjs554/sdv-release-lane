@@ -75,6 +75,6 @@ uv run releaselane verify C07 --candidate converts-everything --env vss6.1+kdb0.
 - **Eclipse S-CORE**: 지금은 앱 하나와 브로커 하나의 조합만 봅니다. S-CORE처럼 여러 모듈이 버전을 따로 올리는 플랫폼에서는 "어느 모듈 버전 묶음이 함께 동작하는가"가 질문이 되고, 같은 격자 실행을 모듈 수만큼의 축으로 늘려야 합니다. 조합 수가 급격히 늘어나므로 바뀐 인터페이스와 닿는 조합만 고르는 선택 단계가 먼저 필요합니다.
 - **차량 OS·미들웨어 계층**: 신호 계약 대신 서비스 인터페이스 정의(예: SOME/IP, DDS IDL)의 판 비교로 바꾸면 영향 분석과 격자 실행 구조는 그대로 쓸 수 있습니다. 가상 차량 쪽 규칙을 새로 써야 하고, 그 규칙의 정확성이 가장 큰 일입니다.
 
-## 라이선스
+## 외부 자료의 라이선스
 
-코드는 MIT. `sdk/cpp/proto/`의 파일은 Eclipse KUKSA Databroker에서 가져온 것으로 Apache-2.0입니다. VSS와 Databroker 바이너리는 저장소에 넣지 않고 실행 시 내려받습니다(`docs/provenance.md`).
+`sdk/cpp/proto/`의 파일은 Eclipse KUKSA Databroker에서 가져온 것으로 Apache-2.0입니다. VSS와 Databroker 바이너리는 저장소에 넣지 않고 실행 시 내려받습니다(`docs/provenance.md`).
