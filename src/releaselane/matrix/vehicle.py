@@ -87,8 +87,7 @@ def encode(state: dict, contract: str) -> tuple[dict[str, object], dict[str, obj
         signals["Vehicle.Powertrain.ElectricMotor.Front.Speed"] = float(front)
         signals["Vehicle.Powertrain.ElectricMotor.Rear.Speed"] = float(rear)
     else:
-        signals["Vehicle.Powertrain.ElectricMotor.Speed"] = float(front) if _since(contract, "6.0") 
-    else front
+        signals["Vehicle.Powertrain.ElectricMotor.Speed"] = float(front) if _since(contract, "6.0") else front
         
     battery = "Vehicle.Powertrain.TractionBattery."
     signals[battery + "StateOfCharge.Current"] = float(state["soc_pct"])
