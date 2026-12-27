@@ -1,4 +1,5 @@
 import sqlite3
+import threading
 
 import pytest
 
@@ -190,3 +191,31 @@ def test_an_app_that_exits_at_start_is_detected_without_waiting_out_the_timeout(
     release = world.deployer.deploy(BENCH, run["id"], "dead", "ops", policy="build_unit")
     assert release["state"] == "rolled_back" and release["detail"]["ms"] < 5000
     assert world.deployer.status(BENCH)["active"]["id"] == first["id"]
+
+
+def test_a_vehicle_update_during_a_deploy_ends_in_one_consistent_state(world):
+    bridge = approved(world, "C12", "reference")
+    start = threading.Barrier(2)
+    results = {}
+
+    def run(name, call):
+        start.wait()
+        try:
+            results[name] = call()
+        except Exception as exc:  # noqa: BLE001 - the assertions below show what went wrong
+            results[name] = exc
+
+    threads = [
+        threading.Thread(target=run, args=("deploy", lambda: world.deployer.deploy(BENCH, bridge["id"], "during-update", "ops"))),
+        threading.Thread(target=run, args=("update", lambda: world.deployer.provision(BENCH, "6.0", "0.7.2", "ops"))),
+    ]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+
+    status = world.deployer.status(BENCH)
+    assert results["deploy"]["state"] == "active"
+    assert (status["vss"], status["broker"]) == ("6.0", "0.7.2")
+    assert status["active"]["id"] == results["deploy"]["id"]
+    assert status["health"]["ok"]
+    assert len(world.ledger.releases(BENCH)) == 1
+    assert world.ledger.verify_chain()[0]
