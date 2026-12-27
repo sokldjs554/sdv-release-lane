@@ -1,6 +1,6 @@
 """Experiment 3: how often does the successor ranker put the right replacement first?
 
-Ground truth is the hand-written reference patch of each case, so this measures the ranker against
+Ground truth is the prepared reference patch of each case, so this measures the ranker against
 this corpus only. The sample is small and was visible while the ranker was written; treat it as a
 smoke measurement, not an accuracy claim.
 """
@@ -38,7 +38,7 @@ def main(out: Path) -> None:
                      "rank": ranked.index(expected) + 1 if expected in ranked else None, "offered": len(ranked)})
     result = {"total": len(rows), "top1": sum(r["rank"] == 1 for r in rows),
               "top3": sum(r["rank"] is not None and r["rank"] <= 3 for r in rows), "rows": rows,
-              "note": "정답은 사람이 쓴 기준 수정안에서 가져왔습니다. 표본 10건이고 추정 규칙을 만들 때 본 사례라 정확도 주장으로 쓸 수 없습니다."}
+              "note": "정답은 준비된 기준 수정안에서 가져왔습니다. 표본 10건이고 추정 규칙을 만들 때 본 사례라 정확도 주장으로 쓸 수 없습니다."}
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     print(result["top1"], result["top3"], result["total"])
     for r in rows:
