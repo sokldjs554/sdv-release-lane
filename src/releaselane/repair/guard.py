@@ -6,6 +6,7 @@ did this change make the app correct, or did it make the checks quieter?
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -26,6 +27,13 @@ _VALUE_ASSERT = re.compile(r"^\s*assert\b.*(?:==|!=|<|>|\bin\b|approx)|\bCHECK\s
 def _tests(text: str) -> tuple[set[str], int, int]:
     return (set(_TEST_PY.findall(text)) | set(_TEST_CPP.findall(text)), len(_ASSERT.findall(text)),
             len(_VALUE_ASSERT.findall(text)))
+
+
+def _access(root: Path) -> dict[str, str]:
+    """Signal path -> the access right the manifest asks for."""
+    data = json.loads((root / workspace.MANIFEST).read_text())
+    config = next(i["config"] for i in data["interfaces"] if i["type"] == "vehicle-signal-interface")
+    return {d["path"]: d.get("access", "read") for d in config["datapoints"]["required"]}
 
 
 def changed_lines(patch: str) -> int:
@@ -79,6 +87,11 @@ def check(app: workspace.App, base: Path, candidate: Path, analysis: dict) -> li
             workspace.manifest(candidate)
         except workspace.LaneError as exc:
             add("manifest", "block", workspace.MANIFEST, str(exc))
+        else:
+            old = _access(base)
+            for path, access in _access(candidate).items():
+                if access != "read" and access != old.get(path):
+                    add("access", "block", workspace.MANIFEST, f"{path}: 읽기 전용 앱인데 {access} 권한을 요구합니다.")
 
     code_touched = [f for f in touched if f in app.sources or f in app.tests]
     if analysis["impact"] == "none" and code_touched:
