@@ -99,6 +99,12 @@ def test_cpp_guard_blocks_catching_every_standard_exception():
     assert guard._SKIP.search("#if 0\n  CHECK(view.at(\"x\") == 1);\n#endif")
 
 
+def test_guard_blocks_a_manifest_that_asks_for_write_access(tmp_path):
+    change = {"file": "AppManifest.json", "find": '"path": "Vehicle.TraveledDistance",\n              "access": "read"',
+              "replace": '"path": "Vehicle.TraveledDistance",\n              "access": "write"'}
+    assert violations(tmp_path, [change])["access"] == "block"
+
+
 def test_guard_accepts_the_reference_fix(tmp_path):
     reference = next(c for c in catalog._candidates()["C07"] if c["id"] == "reference")
     assert "block" not in violations(tmp_path, reference["edits"]).values()
