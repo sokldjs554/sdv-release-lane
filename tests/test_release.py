@@ -1,5 +1,6 @@
 import sqlite3
 import threading
+import time
 
 import pytest
 
@@ -193,7 +194,8 @@ def test_an_app_that_exits_at_start_is_detected_without_waiting_out_the_timeout(
     assert world.deployer.status(BENCH)["active"]["id"] == first["id"]
 
 
-def test_a_vehicle_update_during_a_deploy_ends_in_one_consistent_state(world):
+@pytest.mark.parametrize("deploy_first", [False, True], ids=["together", "deploy-first"])
+def test_a_vehicle_update_during_a_deploy_ends_in_one_consistent_state(world, deploy_first):
     bridge = approved(world, "C12", "reference")
     start = threading.Barrier(2)
     results = {}
@@ -205,9 +207,16 @@ def test_a_vehicle_update_during_a_deploy_ends_in_one_consistent_state(world):
         except Exception as exc:  # noqa: BLE001 - the assertions below show what went wrong
             results[name] = exc
 
+    def update():
+        # Started together, the update tends to win the bench lock. Waiting for the release row, which is written
+        # under that lock, makes the update arrive while the deploy is rolling out.
+        while deploy_first and not world.ledger.releases(BENCH) and "deploy" not in results:
+            time.sleep(0.005)
+        return world.deployer.provision(BENCH, "6.0", "0.7.2", "ops")
+
     threads = [
         threading.Thread(target=run, args=("deploy", lambda: world.deployer.deploy(BENCH, bridge["id"], "during-update", "ops"))),
-        threading.Thread(target=run, args=("update", lambda: world.deployer.provision(BENCH, "6.0", "0.7.2", "ops"))),
+        threading.Thread(target=run, args=("update", update)),
     ]
     [t.start() for t in threads]
     [t.join() for t in threads]
