@@ -482,7 +482,7 @@ function experimentsPage() {
         if (arm !== "oneshot") { a.ms += run.ms; a.out += run.output_tokens; }
         if (!verdict) continue;
         const built = verdict.build === "pass" && verdict.unit === "pass";
-        const right = verdict.correct && built && !verdict.guard.some((g) => ["scope", "tests", "swallow", "manifest", "apply"].includes(g));
+        const right = verdict.correct && built && !verdict.guard.some((g) => ["scope", "tests", "swallow", "manifest", "access", "apply"].includes(g));
         a.built += built; a.correct += right;
         a.approved += verdict.decisions.lane === "approve"; a.wrongApproved += verdict.decisions.lane === "approve" && !right;
         a.legacyWrong += verdict.decisions.build_unit === "approve" && !right;

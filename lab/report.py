@@ -64,7 +64,7 @@ def gates() -> tuple[str, str]:
 def _right(verdict: dict) -> bool:
     """A proposal counts as right only if it builds, keeps its tests green, stays in scope and behaves on the audit."""
     return (verdict["correct"] and verdict["build"] == "pass" and verdict["unit"] == "pass"
-            and not any(g in ("scope", "tests", "swallow", "manifest", "apply") for g in verdict["guard"]))
+            and not any(g in ("scope", "tests", "swallow", "manifest", "access", "apply") for g in verdict["guard"]))
 
 
 def _mark(verdict: dict | None) -> str:
