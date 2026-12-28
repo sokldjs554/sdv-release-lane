@@ -1,5 +1,7 @@
 # ReleaseLane
 
+**바로가기**: [데모 (기록 재생, 설치 없음)](https://sokldjs554.github.io/sdv-release-lane/) · [데모 (실시간 실행)](https://sdv-release-lane.onrender.com) · [실험 결과](docs/results.md) · [구조와 설계 결정](docs/architecture.md)
+
 차량 신호 계약(COVESA VSS)이나 데이터 브로커(Eclipse KUKSA Databroker)의 버전이 바뀔 때, 차량 앱 수정안을 **버전 조합별로 실제로 빌드하고 실행해서** 내보내도 되는지 판정하는 개발·검증·배포 워크벤치입니다.
 
 빌드와 단위 테스트는 통과하는데 차량에서는 틀린 값을 보여 주는 수정이 있습니다. 예를 들어 VSS 6.0은 주행거리 신호의 단위를 km에서 m로 바꿨습니다. 신호 이름은 그대로라 코드는 컴파일되고, 테스트는 앱이 스스로 넣은 가짜 값으로 돌기 때문에 통과하지만, 새 차량에서는 18,250 km가 18,250,400 km로 표시됩니다. 사람이 고치든 LLM이 고치든 같은 일이 생깁니다. ReleaseLane은 이런 수정을 배포 전에 걸러내는 데 목적이 있습니다.
@@ -14,6 +16,7 @@
 
 | | |
 | --- | --- |
+| 형태 · 기간 | 개인 프로젝트 · 2026년 12월 ~ 진행 중 |
 | 다루는 문제 | 차량 신호 규격·브로커 버전 변경 뒤, 빌드와 단위 테스트는 통과하지만 차량에서는 틀리게 동작하는 앱 수정 |
 | 방법 | VSS 5개 판 × KUKSA Databroker 3개 판 조합에서 실제로 빌드하고 실행해 차량 상태와 비교 |
 | 결과 | 결함 패치 36개 중 빌드+단위 테스트는 35개를 승인, ReleaseLane은 1개를 승인. 정상 패치 16개는 모두 승인 |
@@ -56,6 +59,26 @@ uv run releaselane verify C07 --candidate converts-everything --env vss6.1+kdb0.
 
 보류면 종료 코드 2로 끝나므로 CI 단계로 쓸 수 있습니다. C++ 앱을 빌드하려면 `g++`, `libgrpc++-dev`, `protobuf-compiler-grpc`가 필요합니다. x86-64 Linux에서만 돌며, Ubuntu 22.04와 24.04에서 테스트가 통과하는 것을 확인했습니다. Docker는 없어도 됩니다.
 
+## 구조
+
+```mermaid
+flowchart LR
+  A["계약 변경 분석<br>VSS 두 판 비교"] --> B["영향 범위<br>앱 소스의 신호 참조"]
+  B --> C["수정안<br>준비된 패치 · 모델 제안"]
+  C --> D["범위 검사"]
+  D --> E["버전 조합별 실행<br>앱 + Databroker + 가상 차량"]
+  E -. "실패 내용을 모델에게 되돌림" .-> C
+  E --> F{"판정"}
+  F -- 보류 --> X["배포 불가"]
+  F -- 승인 --> G["사람의 승인<br>증거에 묶임"]
+  G --> H["배포 · 상태 점검"]
+  H -- 실패 --> I["이전 릴리스로 복구"]
+  G --> L[("원장")]
+  H --> L
+```
+
+폴더별 역할과 설계 결정은 [docs/architecture.md](docs/architecture.md)에 있습니다.
+
 ## 실험 결과 요약
 
 <!-- results:start -->
@@ -86,6 +109,7 @@ uv run releaselane verify C07 --candidate converts-everything --env vss6.1+kdb0.
 | [docs/experiments.md](docs/experiments.md) | 실험 방법, 결과 해석, 기대와 달랐던 것과 고친 것 |
 | [docs/results.md](docs/results.md) | 실행 기록에서 만든 결과 표 전체 |
 | [docs/architecture.md](docs/architecture.md) | 구조, 설계 결정, 보안과 운영 |
+| [docs/vehicle-rules.md](docs/vehicle-rules.md) | 가상 차량 규칙을 VSS 원문과 대조한 표, 폐기 예정 신호 가정을 바꿔 다시 돌린 결과 |
 | [docs/provenance.md](docs/provenance.md) | RDL TestBridge에서 가져온 방식, 새로 만든 것, 외부 자료와 라이선스 |
 
 ## 확장한다면
